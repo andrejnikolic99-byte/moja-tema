@@ -1,0 +1,10 @@
+# ============================================================
+# Fajlovi koje "shopify theme dev" i "shopify theme push"
+# NE šalju na Shopify.
+# ============================================================
+
+# Privremeni fajlovi koji nastanu na trenutak dok se izmene upisuju
+# (npr. sections/.nr-header.liquid.1352.abc123.tmp)
+/\.tmp$/
+*.tmp
+**/*.tmp

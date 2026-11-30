@@ -1,0 +1,998 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – STRANICA PROIZVODA
+  ============================================================
+  Delovi:
+     1. Putanja (Početna / kolekcija / proizvod)
+     2. Slika + bedž "Akcija"
+     3. Ocena, zapremina, naziv, podnaslov, opis
+     4. Prednosti (blokovi "feature")
+     5. Izbor nijanse + količina + dugme "Dodaj u korpu"
+     6. Informativna traka (blokovi "info")
+     7. Akordeoni: Sastojci, Kako se koristi... (blokovi "accordion")
+     8. "Kupi više, plati manje" (paket proizvoda)
+     9. Skripta (nijanse, količina, slike, paket)
+    10. Schema – podešavanja u theme editoru
+
+  Podaci iz Shopify admina (na proizvodu):
+    - Naziv, opis, slike, cene, nijanse (varijante)
+    - Product subtitle      → podnaslov ispod naziva
+    - Zapremina             → npr. "200 ml" pored ocene
+    - Ocena / Broj ocena    → zvezdice (ili aplikacija za recenzije)
+    - Compare-at price      → bedž "Akcija"
+  ============================================================
+{%- endcomment -%}
+
+{{ 'nr-theme.css' | asset_url | stylesheet_tag }}
+
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+
+  # Ocena: aplikacija za recenzije (reviews.*) ili polja "Ocena" i "Broj ocena" (custom.*)
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+  if rating == blank
+    assign rating = product.metafields.custom.ocena.value
+    assign rating_count = product.metafields.custom.broj_ocena.value
+  endif
+
+  assign volume = product.metafields.custom.zapremina.value
+  assign subtitle = product.metafields.descriptors.subtitle.value
+
+  # Kolekcija za putanju: ona iz koje je kupac došao, ili prva kolekcija proizvoda
+  assign crumb_collection = collection
+  if crumb_collection == blank
+    assign crumb_collection = product.collections.first
+  endif
+
+  assign main_image = variant.featured_image | default: product.featured_image
+
+  assign features = section.blocks | where: 'type', 'feature'
+  assign infos = section.blocks | where: 'type', 'info'
+  assign accordions = section.blocks | where: 'type', 'accordion'
+
+  assign form_id = 'NrProductForm-' | append: section.id
+
+  # Naziv: "Proizvod - Nijansa" (kao u dizajnu), ako proizvod ima nijanse
+  assign display_title = product.title
+  if section.settings.title_with_variant
+    unless product.has_only_default_variant
+      assign display_title = product.title | append: ' - ' | append: variant.title
+    endunless
+  endif
+-%}
+
+
+<section
+  class="nr nr-pdp"
+  id="NrPdp-{{ section.id }}"
+  data-nr-pdp
+  data-money-format="{{ shop.money_with_currency_format | escape }}"
+  data-add-label="{{ section.settings.button_label | escape }}"
+  data-sold-out-label="{{ 'products.product.sold_out' | t | escape }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}"
+  data-title-with-variant="{{ section.settings.title_with_variant }}"
+>
+  <div class="nr-container nr-container--pad">
+
+
+    {%- comment -%}
+      ------------------------------------------------------------
+      1. PUTANJA
+      ------------------------------------------------------------
+    {%- endcomment -%}
+
+    {%- if section.settings.show_breadcrumb -%}
+      <nav class="nr-pdp__crumbs" aria-label="Putanja">
+        <a href="{{ routes.root_url }}">
+          {{- section.settings.home_label | escape -}}
+        </a>
+
+        {%- if crumb_collection != blank -%}
+          <span class="nr-pdp__crumb-sep" aria-hidden="true">/</span>
+          <a href="{{ crumb_collection.url }}">
+            {{- crumb_collection.title | escape -}}
+          </a>
+        {%- endif -%}
+
+        <span class="nr-pdp__crumb-sep" aria-hidden="true">/</span>
+        <span aria-current="page" data-nr-pdp-crumb>
+          {{- display_title | escape -}}
+        </span>
+      </nav>
+    {%- endif -%}
+
+
+    <div class="nr-pdp__grid">
+
+
+      {%- comment -%}
+        ------------------------------------------------------------
+        2. SLIKA + BEDŽ
+        ------------------------------------------------------------
+      {%- endcomment -%}
+
+      <div class="nr-pdp__media">
+
+        <div class="nr-pdp__main-image">
+          {%- if main_image -%}
+            {%- assign main_alt = main_image.alt | default: product.title -%}
+            {{
+              main_image
+              | image_url: width: 1400
+              | image_tag:
+                widths: '600, 900, 1200, 1400',
+                sizes: '(min-width: 990px) 695px, 100vw',
+                alt: main_alt,
+                loading: 'eager',
+                fetchpriority: 'high'
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'nr-pdp__placeholder' }}
+          {%- endif -%}
+
+          {%- if section.settings.badge_label != blank -%}
+            <span
+              class="nr-pdp__badge"
+              data-nr-pdp-badge
+              {% unless on_sale %}hidden{% endunless %}
+            >
+              {{- section.settings.badge_label | escape -}}
+            </span>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} Sličice ispod (samo ako proizvod ima više slika) {%- endcomment -%}
+        {%- if product.images.size > 1 -%}
+          <ul class="nr-pdp__thumbs">
+            {%- for image in product.images limit: 10 -%}
+              <li>
+                <button
+                  type="button"
+                  class="nr-pdp__thumb{% if image.id == main_image.id %} is-active{% endif %}"
+                  data-nr-pdp-thumb="{{ image | image_url: width: 1400 }}"
+                  aria-label="{{ image.alt | default: product.title | escape }}"
+                >
+                  {{ image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+      </div>
+
+
+      <div class="nr-pdp__info">
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          3. OCENA, ZAPREMINA, NAZIV, PODNASLOV, OPIS
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        {%- if rating != blank or volume != blank -%}
+          <div class="nr-pdp__meta">
+
+            {%- if rating != blank -%}
+              {%- assign full_stars = rating.rating | round -%}
+
+              <span class="nr-pdp__stars" aria-hidden="true">
+                {%- for i in (1..5) -%}
+                  <span class="nr-pdp__star{% if i > full_stars %} nr-pdp__star--off{% endif %}">
+                    {%- render 'nr-icon', name: 'star', width: 9 -%}
+                  </span>
+                {%- endfor -%}
+              </span>
+
+              <a href="#NrPdpReviews" class="nr-pdp__rating-link">
+                {{- rating.rating | round: 1 }}/{{ rating.scale_max | round: 1 }} ({{ rating_count }} {{ section.settings.rating_label | escape -}})
+              </a>
+            {%- endif -%}
+
+            {%- if rating != blank and volume != blank -%}
+              <span class="nr-pdp__meta-sep" aria-hidden="true">|</span>
+            {%- endif -%}
+
+            {%- if volume != blank -%}
+              <span>{{ volume | escape }}</span>
+            {%- endif -%}
+
+          </div>
+        {%- endif -%}
+
+        <h1 class="nr-pdp__title" data-nr-pdp-title>
+          {{- display_title | escape -}}
+        </h1>
+
+        {%- if subtitle != blank -%}
+          <p class="nr-pdp__subtitle">
+            {{- subtitle | escape -}}
+          </p>
+        {%- endif -%}
+
+        {%- if product.description != blank -%}
+          <div class="nr-pdp__desc">
+            {{- product.description -}}
+          </div>
+        {%- endif -%}
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          4. PREDNOSTI
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        {%- if features.size > 0 -%}
+          <ul class="nr-pdp__features">
+            {%- for block in features -%}
+              <li class="nr-pdp__feature" {{ block.shopify_attributes }}>
+                <span class="nr-pdp__feature-icon">
+                  {%- if block.settings.icon != 'none' -%}
+                    {%- render 'nr-icon', name: block.settings.icon, small: true, stroke: 1 -%}
+                  {%- endif -%}
+                </span>
+                <span>{{ block.settings.text | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          5. NIJANSA + KOLIČINA + DUGME
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        {%- form 'product', product, id: form_id, class: 'nr-pdp__form', novalidate: 'novalidate' -%}
+
+          <input type="hidden" name="id" value="{{ variant.id }}" data-nr-pdp-variant-input>
+
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              <fieldset class="nr-pdp__option" data-nr-pdp-option>
+
+                <legend class="nr-pdp__option-label">
+                  {%- if product.options.size == 1 and section.settings.option_label != blank -%}
+                    {{- section.settings.option_label | escape -}}
+                  {%- else -%}
+                    {{- section.settings.option_prefix | escape }} {{ option.name | escape -}}
+                  {%- endif -%}
+                </legend>
+
+                <div class="nr-pdp__swatches">
+                  {%- for value in option.values -%}
+                    <label class="nr-pdp__swatch">
+                      <input
+                        type="radio"
+                        class="visually-hidden"
+                        name="nr-option-{{ section.id }}-{{ forloop.parentloop.index0 }}"
+                        value="{{ value | escape }}"
+                        data-option-index="{{ forloop.parentloop.index0 }}"
+                        {% if option.selected_value == value %}checked{% endif %}
+                      >
+
+                      {%- if value.swatch.color -%}
+                        <span
+                          class="nr-pdp__swatch-dot"
+                          style="background-color: {{ value.swatch.color }};"
+                        ></span>
+                      {%- endif -%}
+
+                      <span>{{ value | escape }}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+
+              </fieldset>
+            {%- endfor -%}
+          {%- endunless -%}
+
+          <div class="nr-pdp__buy">
+
+            {%- comment -%} Količina {%- endcomment -%}
+            <div class="nr-pdp__qty">
+              <button
+                type="button"
+                class="nr-pdp__qty-btn"
+                data-nr-pdp-qty="-1"
+                aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}"
+              >−</button>
+
+              <input
+                class="nr-pdp__qty-input"
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                inputmode="numeric"
+                aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
+                data-nr-pdp-qty-input
+              >
+
+              <button
+                type="button"
+                class="nr-pdp__qty-btn"
+                data-nr-pdp-qty="1"
+                aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}"
+              >+</button>
+            </div>
+
+            {%- comment -%} Dugme "Dodaj u korpu — cena" {%- endcomment -%}
+            <button
+              type="submit"
+              name="add"
+              class="nr-btn nr-pdp__add"
+              data-nr-pdp-add
+              {% unless variant.available %}disabled{% endunless %}
+            >
+              {%- if variant.available -%}
+                {{- section.settings.button_label | escape }} — {{ variant.price | money_with_currency -}}
+              {%- else -%}
+                {{- 'products.product.sold_out' | t -}}
+              {%- endif -%}
+            </button>
+
+          </div>
+
+        {%- endform -%}
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          6. INFORMATIVNA TRAKA
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        {%- if infos.size > 0 -%}
+          <ul class="nr-pdp__infos">
+            {%- for block in infos -%}
+              <li class="nr-pdp__info-item" {{ block.shopify_attributes }}>
+                {%- if block.settings.icon != 'none' -%}
+                  {%- render 'nr-icon', name: block.settings.icon, width: 12, stroke: 1 -%}
+                {%- endif -%}
+                <span>{{ block.settings.text | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          7. AKORDEONI
+          Tekst se piše u bloku, ili se blok poveže sa stranicom
+          (npr. "Dostava i povraćaj"), ili sa poljem proizvoda
+          (ikonica baze podataka pored polja u editoru).
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        {%- if accordions.size > 0 -%}
+          <div class="nr-pdp__accordions" id="NrPdpReviews">
+            {%- for block in accordions -%}
+              <details class="nr-pdp__acc" {{ block.shopify_attributes }}>
+
+                <summary class="nr-pdp__acc-head">
+                  <span>{{ block.settings.heading | escape }}</span>
+                  <span class="nr-pdp__acc-icon" aria-hidden="true"></span>
+                </summary>
+
+                <div class="nr-pdp__acc-body">
+                  {{- block.settings.content -}}
+
+                  {%- if block.settings.page != blank -%}
+                    {{- block.settings.page.content -}}
+                  {%- endif -%}
+                </div>
+
+              </details>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          8. KUPI VIŠE, PLATI MANJE
+          Prvi red je uvek ovaj proizvod (izabrana nijansa),
+          ostali su proizvodi izabrani u editoru.
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        {%- if section.settings.bundle_show and section.settings.bundle_products != blank -%}
+
+          {%- liquid
+            assign bundle_count = 1
+            assign bundle_total = variant.price
+          -%}
+
+          <div class="nr-pdp__bundle" data-nr-bundle>
+
+            <p class="nr-pdp__bundle-title">
+              {{- section.settings.bundle_heading | escape -}}
+            </p>
+
+            <ul class="nr-pdp__bundle-list">
+
+              {%- comment -%} Ovaj proizvod {%- endcomment -%}
+              <li class="nr-pdp__bundle-row">
+                <input
+                  type="checkbox"
+                  class="nr-pdp__bundle-check"
+                  checked
+                  data-nr-bundle-item
+                  data-nr-bundle-main
+                  data-variant-id="{{ variant.id }}"
+                  data-price="{{ variant.price }}"
+                  aria-label="{{ product.title | escape }}"
+                >
+
+                <span class="nr-pdp__bundle-thumb" data-nr-bundle-main-thumb>
+                  {%- if main_image -%}
+                    {{ main_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                  {%- endif -%}
+                </span>
+
+                <span class="nr-pdp__bundle-name" data-nr-bundle-main-name>
+                  {{- product.title | escape -}}
+                  {%- unless product.has_only_default_variant %} - {{ variant.title | escape }}{% endunless -%}
+                </span>
+
+                <span class="nr-pdp__bundle-price" data-nr-bundle-main-price>
+                  {{- variant.price | money_with_currency -}}
+                </span>
+              </li>
+
+              {%- comment -%} Dodatni proizvodi {%- endcomment -%}
+              {%- for item in section.settings.bundle_products limit: 3 -%}
+                {%- if item.id != product.id -%}
+
+                  {%- liquid
+                    assign item_variant = item.selected_or_first_available_variant
+                    if item.available
+                      assign bundle_count = bundle_count | plus: 1
+                      assign bundle_total = bundle_total | plus: item_variant.price
+                    endif
+                  -%}
+
+                  <li class="nr-pdp__bundle-row">
+                    <input
+                      type="checkbox"
+                      class="nr-pdp__bundle-check"
+                      data-nr-bundle-item
+                      data-variant-id="{{ item_variant.id }}"
+                      data-price="{{ item_variant.price }}"
+                      aria-label="{{ item.title | escape }}"
+                      {% if item.available %}checked{% else %}disabled{% endif %}
+                    >
+
+                    <a href="{{ item.url }}" class="nr-pdp__bundle-thumb">
+                      {%- if item.featured_image -%}
+                        {{ item.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                      {%- endif -%}
+                    </a>
+
+                    <a href="{{ item.url }}" class="nr-pdp__bundle-name">
+                      {{- item.title | escape -}}
+                    </a>
+
+                    <span class="nr-pdp__bundle-price">
+                      {{- item_variant.price | money_with_currency -}}
+                    </span>
+                  </li>
+
+                {%- endif -%}
+              {%- endfor -%}
+
+            </ul>
+
+            <div class="nr-pdp__bundle-total">
+              <span
+                data-nr-bundle-count-label
+                data-template="{{ section.settings.bundle_total_label | escape }}"
+              >
+                {{- section.settings.bundle_total_label | replace: '[broj]', bundle_count | escape -}}
+              </span>
+
+              <span data-nr-bundle-total>
+                {{- bundle_total | money_with_currency -}}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              class="nr-pdp__bundle-add"
+              data-nr-bundle-add
+            >
+              {{- section.settings.bundle_button_label | escape -}}
+            </button>
+
+          </div>
+        {%- endif -%}
+
+      </div>
+    </div>
+  </div>
+
+
+  {%- comment -%} Podaci o proizvodu za skriptu (cene, nijanse, slike) {%- endcomment -%}
+  <script type="application/json" data-nr-pdp-json>
+    {{ product | json }}
+  </script>
+</section>
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  9. SKRIPTA
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+<script>
+  (function () {
+    var root = document.getElementById('NrPdp-{{ section.id }}');
+
+    if (!root) {
+      return;
+    }
+
+    var product = JSON.parse(root.querySelector('[data-nr-pdp-json]').textContent);
+    var moneyFormat = root.dataset.moneyFormat;
+
+    var variantInput = root.querySelector('[data-nr-pdp-variant-input]');
+    var addButton = root.querySelector('[data-nr-pdp-add]');
+    var qtyInput = root.querySelector('[data-nr-pdp-qty-input]');
+    var mainImage = root.querySelector('.nr-pdp__main-image img');
+    var badge = root.querySelector('[data-nr-pdp-badge]');
+    var titleWithVariant = root.dataset.titleWithVariant === 'true' && product.variants.length > 1;
+
+    var currentVariant = product.variants.find(function (v) {
+      return String(v.id) === variantInput.value;
+    }) || product.variants[0];
+
+
+    /* ---------- Formatiranje cene po podešavanju prodavnice ---------- */
+    function formatMoney(cents) {
+      function format(value, decimals, thousands, decimal) {
+        var parts = (value / 100).toFixed(decimals).split('.');
+        var whole = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+
+        return parts[1] ? whole + decimal + parts[1] : whole;
+      }
+
+      return moneyFormat.replace(/\{\{\s*(\w+)\s*\}\}/, function (match, key) {
+        switch (key) {
+          case 'amount_no_decimals': return format(cents, 0, ',', '.');
+          case 'amount_with_comma_separator': return format(cents, 2, '.', ',');
+          case 'amount_no_decimals_with_comma_separator': return format(cents, 0, '.', ',');
+          case 'amount_with_space_separator': return format(cents, 2, ' ', ',');
+          case 'amount_no_decimals_with_space_separator': return format(cents, 0, ' ', ',');
+          case 'amount_with_apostrophe_separator': return format(cents, 2, "'", '.');
+          default: return format(cents, 2, ',', '.');
+        }
+      });
+    }
+
+
+    /* ---------- Slika ---------- */
+    function showImage(src) {
+      if (!mainImage || !src) {
+        return;
+      }
+
+      mainImage.removeAttribute('srcset');
+      mainImage.src = src;
+    }
+
+    function imageUrl(src) {
+      return src + (src.indexOf('?') > -1 ? '&' : '?') + 'width=1400';
+    }
+
+    root.querySelectorAll('[data-nr-pdp-thumb]').forEach(function (thumb) {
+      thumb.addEventListener('click', function () {
+        root.querySelectorAll('[data-nr-pdp-thumb]').forEach(function (t) {
+          t.classList.toggle('is-active', t === thumb);
+        });
+
+        showImage(thumb.dataset.nrPdpThumb);
+      });
+    });
+
+
+    /* ---------- Dugme "Dodaj u korpu — cena" ---------- */
+    function updateAddButton() {
+      if (!addButton) {
+        return;
+      }
+
+      var quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+      if (currentVariant && currentVariant.available) {
+        addButton.disabled = false;
+        addButton.textContent = root.dataset.addLabel + ' — ' + formatMoney(currentVariant.price * quantity);
+      } else {
+        addButton.disabled = true;
+        addButton.textContent = root.dataset.soldOutLabel;
+      }
+    }
+
+
+    /* ---------- Izbor nijanse (varijante) ---------- */
+    function selectedOptions() {
+      var options = [];
+
+      root.querySelectorAll('[data-nr-pdp-option]').forEach(function (fieldset, index) {
+        var checked = fieldset.querySelector('input:checked');
+        options[index] = checked ? checked.value : null;
+      });
+
+      return options;
+    }
+
+    function onVariantChange() {
+      var options = selectedOptions();
+
+      currentVariant = product.variants.find(function (v) {
+        return options.every(function (value, i) {
+          return v.options[i] === value;
+        });
+      });
+
+      if (!currentVariant) {
+        updateAddButton();
+        return;
+      }
+
+      variantInput.value = currentVariant.id;
+
+      /* Bedž "Akcija" samo kad varijanta ima staru cenu */
+      if (badge) {
+        badge.hidden = !(currentVariant.compare_at_price > currentVariant.price);
+      }
+
+      /* Slika varijante */
+      if (currentVariant.featured_image) {
+        showImage(imageUrl(currentVariant.featured_image.src));
+      }
+
+      /* Naziv i putanja: "Proizvod - Nijansa" */
+      if (titleWithVariant) {
+        var fullTitle = product.title + ' - ' + currentVariant.title;
+        var titleEl = root.querySelector('[data-nr-pdp-title]');
+        var crumbEl = root.querySelector('[data-nr-pdp-crumb]');
+
+        if (titleEl) titleEl.textContent = fullTitle;
+        if (crumbEl) crumbEl.textContent = fullTitle;
+      }
+
+      /* Adresa stranice (?variant=...) da se izbor sačuva pri deljenju linka */
+      var url = new URL(window.location.href);
+      url.searchParams.set('variant', currentVariant.id);
+      window.history.replaceState({}, '', url.toString());
+
+      updateAddButton();
+      updateBundleMain();
+    }
+
+    root.querySelectorAll('[data-nr-pdp-option] input').forEach(function (input) {
+      input.addEventListener('change', onVariantChange);
+    });
+
+
+    /* ---------- Količina ---------- */
+    root.querySelectorAll('[data-nr-pdp-qty]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var value = (parseInt(qtyInput.value, 10) || 1) + parseInt(button.dataset.nrPdpQty, 10);
+        qtyInput.value = Math.max(1, value);
+        updateAddButton();
+      });
+    });
+
+    if (qtyInput) {
+      qtyInput.addEventListener('input', updateAddButton);
+    }
+
+
+    /* ---------- Kupi više, plati manje ---------- */
+    var bundle = root.querySelector('[data-nr-bundle]');
+
+    function updateBundleTotal() {
+      if (!bundle) {
+        return;
+      }
+
+      var total = 0;
+      var count = 0;
+
+      bundle.querySelectorAll('[data-nr-bundle-item]').forEach(function (check) {
+        if (check.checked) {
+          total += parseInt(check.dataset.price, 10);
+          count += 1;
+        }
+      });
+
+      var label = bundle.querySelector('[data-nr-bundle-count-label]');
+      label.textContent = label.dataset.template.replace('[broj]', count);
+
+      bundle.querySelector('[data-nr-bundle-total]').textContent = formatMoney(total);
+      bundle.querySelector('[data-nr-bundle-add]').disabled = count === 0;
+    }
+
+    function updateBundleMain() {
+      if (!bundle || !currentVariant) {
+        return;
+      }
+
+      var mainCheck = bundle.querySelector('[data-nr-bundle-main]');
+      mainCheck.dataset.variantId = currentVariant.id;
+      mainCheck.dataset.price = currentVariant.price;
+
+      var name = product.title;
+      if (product.variants.length > 1) {
+        name += ' - ' + currentVariant.title;
+      }
+
+      bundle.querySelector('[data-nr-bundle-main-name]').textContent = name;
+      bundle.querySelector('[data-nr-bundle-main-price]').textContent = formatMoney(currentVariant.price);
+
+      var thumb = bundle.querySelector('[data-nr-bundle-main-thumb] img');
+      if (thumb && currentVariant.featured_image) {
+        thumb.removeAttribute('srcset');
+        thumb.src = currentVariant.featured_image.src + (currentVariant.featured_image.src.indexOf('?') > -1 ? '&' : '?') + 'width=160';
+      }
+
+      updateBundleTotal();
+    }
+
+    if (bundle) {
+      bundle.querySelectorAll('[data-nr-bundle-item]').forEach(function (check) {
+        check.addEventListener('change', updateBundleTotal);
+      });
+
+      bundle.querySelector('[data-nr-bundle-add]').addEventListener('click', function (event) {
+        var button = event.currentTarget;
+        var items = [];
+
+        bundle.querySelectorAll('[data-nr-bundle-item]').forEach(function (check) {
+          if (check.checked) {
+            items.push({ id: Number(check.dataset.variantId), quantity: 1 });
+          }
+        });
+
+        if (!items.length) {
+          return;
+        }
+
+        button.disabled = true;
+
+        fetch(root.dataset.cartAddUrl + '.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: items })
+        })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('cart');
+            }
+            window.location.href = root.dataset.cartUrl;
+          })
+          .catch(function () {
+            button.disabled = false;
+          });
+      });
+
+      updateBundleMain();
+    }
+
+    updateAddButton();
+  })();
+</script>
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  10. SCHEMA
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "NR proizvod",
+  "class": "nr-section-product",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Putanja"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Prikaži putanju",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "home_label",
+      "label": "Naziv početne strane",
+      "default": "Početna"
+    },
+    {
+      "type": "header",
+      "content": "Tekstovi"
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Bedž za proizvode na akciji",
+      "default": "Akcija"
+    },
+    {
+      "type": "text",
+      "id": "rating_label",
+      "label": "Reč posle broja ocena",
+      "default": "ocena"
+    },
+    {
+      "type": "checkbox",
+      "id": "title_with_variant",
+      "label": "Prikaži izabranu nijansu u nazivu",
+      "info": "Npr. \"Self Tanning Mousse - Light/Medium\"",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "option_label",
+      "label": "Natpis iznad nijansi",
+      "info": "Za proizvode sa jednom opcijom (npr. nijansa).",
+      "default": "Odaberi nijansu"
+    },
+    {
+      "type": "text",
+      "id": "option_prefix",
+      "label": "Reč ispred naziva opcije",
+      "info": "Za proizvode sa više opcija: \"Odaberi\" + naziv opcije.",
+      "default": "Odaberi"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Tekst dugmeta",
+      "default": "Dodaj u korpu"
+    },
+    {
+      "type": "header",
+      "content": "Kupi više, plati manje"
+    },
+    {
+      "type": "checkbox",
+      "id": "bundle_show",
+      "label": "Prikaži paket",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "bundle_heading",
+      "label": "Naslov",
+      "default": "Kupi više, plati manje:"
+    },
+    {
+      "type": "product_list",
+      "id": "bundle_products",
+      "label": "Proizvodi u paketu",
+      "info": "Ovaj proizvod je uvek prvi; ovde biraš do 3 dodatna.",
+      "limit": 3
+    },
+    {
+      "type": "text",
+      "id": "bundle_total_label",
+      "label": "Tekst za ukupnu cenu",
+      "info": "[broj] se zamenjuje brojem izabranih proizvoda.",
+      "default": "Ukupno za [broj] izabrana proizvoda:"
+    },
+    {
+      "type": "text",
+      "id": "bundle_button_label",
+      "label": "Tekst dugmeta",
+      "default": "Dodaj izabrano u korpu"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Prednost",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tekst",
+          "default": "Prirodni i veganski sastojci"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ikonica",
+          "options": [
+            { "value": "none", "label": "Bez ikonice" },
+            { "value": "leaf", "label": "Listići" },
+            { "value": "check-thin", "label": "Kvačica" },
+            { "value": "rabbit", "label": "Zeka" },
+            { "value": "box", "label": "Paket" },
+            { "value": "truck", "label": "Kamion" },
+            { "value": "hand", "label": "Plaćanje (ruka)" }
+          ],
+          "default": "leaf"
+        }
+      ]
+    },
+    {
+      "type": "info",
+      "name": "Informativna traka",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tekst",
+          "default": "Plaćanje karticom ili pouzećem"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ikonica",
+          "options": [
+            { "value": "none", "label": "Bez ikonice" },
+            { "value": "hand", "label": "Plaćanje (ruka)" },
+            { "value": "truck", "label": "Kamion" },
+            { "value": "box", "label": "Paket" },
+            { "value": "leaf", "label": "Listići" },
+            { "value": "rabbit", "label": "Zeka" }
+          ],
+          "default": "hand"
+        }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Akordeon",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Naslov",
+          "default": "Sastojci"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Tekst",
+          "info": "Možeš ga povezati sa poljem proizvoda (ikonica baze pored polja)."
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Ili prikaži sadržaj stranice"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "NR proizvod"
+    }
+  ]
+}
+{% endschema %}

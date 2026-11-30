@@ -19,7 +19,7 @@
   Imena:
     truck, hand, box, leaf, rabbit,
     search, user, basket, close, menu,
-    chevron, check, star
+    chevron, check, check-thin, star
   ============================================================
 {%- endcomment -%}
 
@@ -172,6 +172,15 @@
     {%- capture paths -%}
       <circle cx="9" cy="9" r="9" fill="currentColor" stroke="none"/>
       <path d="M5.2 9.3L7.7 11.8L12.8 6.5" stroke="#ffffff" stroke-width="1.6"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Tanka kvačica (bez kruga) ---------- {%- endcomment -%}
+  {%- when 'check-thin' -%}
+    {%- assign vw = 10 -%}
+    {%- assign vh = 9 -%}
+    {%- assign sm = 9 -%}
+    {%- capture paths -%}
+      <path d="M0.75 5L3.6 8.1L9.25 0.75"/>
     {%- endcapture -%}
 
   {%- comment -%} ---------- Zvezdica (popunjena) ---------- {%- endcomment -%}

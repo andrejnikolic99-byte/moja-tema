@@ -14,6 +14,7 @@
      8. Mobilni meni
      9. Hero
     10. Crna traka
+   10a. Stranica proizvoda
     11. Proporcionalno smanjivanje, tablet i mobilni
 
    Sve mere su u px namerno: Dawn menja veličinu rem jedinice.
@@ -550,8 +551,9 @@
 
 /* ============================================================
    7a. PADAJUĆI PROZOR PRETRAGE
-   Otvara se na hover preko trake za pretragu
-   ili kad je kursor u polju (focus).
+   Otvara se kad klikneš u polje za pretragu
+   (skripta u nr-header.liquid dodaje klasu .is-dropdown-open),
+   a zatvara klikom van njega, na X ili tasterom Esc.
    ============================================================ */
 
 /* Zatvoren (podrazumevano) */
@@ -565,13 +567,12 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.15s ease 0.15s,
-    visibility 0s linear 0.3s;
+    opacity 0.15s ease,
+    visibility 0s linear 0.15s;
 }
 
 /* Otvoren */
-.nr-search--dropdown .nr-search__wrap:hover .nr-sd,
-.nr-search--dropdown .nr-search__wrap:focus-within .nr-sd,
+.nr-search--dropdown.is-dropdown-open .nr-sd,
 .nr-search--dropdown-open .nr-sd {
   opacity: 1;
   visibility: visible;
@@ -579,8 +580,7 @@
 }
 
 /* Dok je prozor otvoren, donja linija trake se ne vidi */
-.nr-search--dropdown:has(.nr-search__wrap:hover),
-.nr-search--dropdown:has(.nr-search__wrap:focus-within),
+.nr-search--dropdown.is-dropdown-open,
 .nr-search--dropdown-open {
   border-bottom-color: transparent;
 }
@@ -662,6 +662,7 @@
 
 .nr-sd__grid {
   display: grid;
+  align-items: stretch;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-top: 18px;
@@ -672,9 +673,12 @@
    7b. KARTICA PROIZVODA
    ============================================================ */
 
+/* Sve kartice su iste veličine: kartica zauzima celu visinu reda,
+   a dugme je uvek na dnu. */
 .nr-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 /* ---------- Slika ---------- */
@@ -741,9 +745,13 @@
 }
 
 /* ---------- Naziv ---------- */
+/* Naziv uvek u jednom redu; predugačak se završava sa "..." */
 .nr-card__title {
   display: block;
   margin-top: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-family: var(--nr-serif);
   font-size: 18px;
   font-weight: 400;
@@ -760,6 +768,7 @@
   align-items: baseline;
   gap: 8px;
   margin-top: 5px;
+  margin-bottom: 17px;
   font-size: 12px;
   line-height: 16px;
 }
@@ -769,11 +778,8 @@
 }
 
 /* ---------- Dugme ---------- */
-.nr-card__form {
-  margin: 17px 0 0;
-}
-
 .nr-card__btn {
+  margin-top: auto;
   width: 100%;
   height: 42px;
   font-size: 12px;
@@ -781,9 +787,8 @@
   letter-spacing: 0.5px;
 }
 
-.nr-card__btn:disabled {
+.nr-card__btn.is-disabled {
   opacity: 0.4;
-  cursor: not-allowed;
 }
 
 
@@ -972,6 +977,517 @@
 
 
 /* ============================================================
+   10a. STRANICA PROIZVODA (sections/nr-product.liquid)
+   ============================================================ */
+
+.nr-pdp {
+  padding: 19px 0 64px;
+  background: #ffffff;
+}
+
+/* ---------- 1. Putanja ---------- */
+.nr-pdp__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--nr-muted);
+}
+
+.nr-pdp__crumbs a:hover {
+  color: var(--nr-ink);
+}
+
+.nr-pdp__crumb-sep {
+  margin: 0 7px;
+}
+
+/* ---------- Raspored: slika levo, informacije desno ---------- */
+.nr-pdp__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 695fr) minmax(0, 585fr);
+  column-gap: 53px;
+  align-items: start;
+  margin-top: 25px;
+}
+
+/* ---------- 2. Slika + bedž ---------- */
+.nr-pdp__main-image {
+  position: relative;
+  aspect-ratio: 647 / 720;
+  overflow: hidden;
+  background: #f2f0ec;
+}
+
+.nr-pdp__main-image img,
+.nr-pdp__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nr-pdp__badge {
+  position: absolute;
+  top: 34px;
+  left: 34px;
+  height: 64px;
+  padding: 0 25px;
+  border-radius: 32px;
+  background: #ffffff;
+  color: var(--nr-ink);
+  font-size: 34px;
+  line-height: 64px;
+  text-transform: uppercase;
+}
+
+.nr-pdp__badge[hidden] {
+  display: none;
+}
+
+.nr-pdp__thumbs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.nr-pdp__thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: #f2f0ec;
+}
+
+.nr-pdp__thumb.is-active {
+  border-color: var(--nr-ink);
+}
+
+.nr-pdp__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 3. Ocena, naziv, podnaslov, opis ---------- */
+.nr-pdp__info {
+  padding-top: 2px;
+}
+
+.nr-pdp__meta {
+  display: flex;
+  align-items: center;
+  height: 15px;
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.2px;
+  color: var(--nr-muted);
+}
+
+.nr-pdp__stars {
+  display: flex;
+  gap: 3.5px;
+  margin-right: 13px;
+  color: var(--nr-accent);
+}
+
+.nr-pdp__star--off {
+  color: var(--nr-line);
+}
+
+.nr-pdp__rating-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nr-pdp__meta-sep {
+  margin: 0 10px;
+}
+
+.nr-pdp__title {
+  margin-top: 7px;
+  font-family: var(--nr-serif);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 46px;
+  letter-spacing: 0;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__subtitle {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__desc {
+  margin-top: 19px;
+  font-size: 13px;
+  line-height: 21.5px;
+  color: var(--nr-muted);
+}
+
+.nr-pdp__desc p {
+  margin: 0;
+}
+
+/* ---------- 4. Prednosti ---------- */
+.nr-pdp__features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 21px;
+  margin-top: 13px;
+}
+
+.nr-pdp__feature {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__feature-icon {
+  display: flex;
+  align-items: center;
+  width: 15px;
+  margin-right: 4px;
+}
+
+/* ---------- 5. Nijansa ---------- */
+.nr-pdp__form {
+  margin: 0;
+}
+
+.nr-pdp__option {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.nr-pdp__option-label {
+  padding: 0;
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.nr-pdp__swatch {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px 0 10px;
+  border: 1px solid var(--nr-line);
+  background: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--nr-ink);
+  cursor: pointer;
+}
+
+.nr-pdp__swatch:hover {
+  border-color: #b8ae9f;
+}
+
+.nr-pdp__swatch:has(input:checked) {
+  border-color: var(--nr-ink);
+  background: #f6eee7;
+}
+
+.nr-pdp__swatch:has(input:focus-visible) {
+  outline: 2px solid var(--nr-ink);
+  outline-offset: 2px;
+}
+
+.nr-pdp__swatch-dot {
+  width: 11px;
+  height: 11px;
+  margin-right: 7.5px;
+  border-radius: 50%;
+}
+
+/* ---------- 5. Količina + dugme ---------- */
+.nr-pdp__buy {
+  display: flex;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.nr-pdp__qty {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  flex: 0 0 103px;
+  height: 47px;
+  border: 1px solid #b8ae9f;
+}
+
+.nr-pdp__qty-btn {
+  height: 100%;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.nr-pdp__qty-input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-family: var(--nr-sans);
+  font-size: 14px;
+  color: var(--nr-ink);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.nr-pdp__qty-input::-webkit-outer-spin-button,
+.nr-pdp__qty-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.nr-pdp__qty-input:focus {
+  outline: none;
+}
+
+.nr-pdp__add {
+  flex: 1 1 auto;
+  height: 47px;
+  padding: 0 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.nr-pdp__add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- 6. Informativna traka ---------- */
+.nr-pdp__infos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  min-height: 34px;
+  margin-top: 13px;
+  padding: 0 12px;
+  background: var(--nr-cream);
+}
+
+.nr-pdp__info-item {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--nr-ink);
+}
+
+/* ---------- 7. Akordeoni ---------- */
+.nr-pdp__accordions {
+  margin-top: 18px;
+}
+
+.nr-pdp__acc {
+  border-bottom: 1px solid var(--nr-line);
+}
+
+.nr-pdp__acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 43px;
+  font-family: var(--nr-serif);
+  font-size: 17px;
+  line-height: 1;
+  color: var(--nr-ink);
+  list-style: none;
+  cursor: pointer;
+}
+
+.nr-pdp__acc-head::-webkit-details-marker {
+  display: none;
+}
+
+/* Plus koji postaje minus kad se akordeon otvori */
+.nr-pdp__acc-icon {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 2px;
+}
+
+.nr-pdp__acc-icon::before,
+.nr-pdp__acc-icon::after {
+  content: '';
+  position: absolute;
+  background: var(--nr-ink);
+}
+
+.nr-pdp__acc-icon::before {
+  top: 4px;
+  left: 0;
+  width: 9px;
+  height: 1px;
+}
+
+.nr-pdp__acc-icon::after {
+  top: 0;
+  left: 4px;
+  width: 1px;
+  height: 9px;
+  transition: transform 0.2s ease;
+}
+
+.nr-pdp__acc[open] .nr-pdp__acc-icon::after {
+  transform: scaleY(0);
+}
+
+.nr-pdp__acc-body {
+  padding: 0 0 18px;
+  font-size: 13px;
+  line-height: 21.5px;
+  color: var(--nr-muted);
+}
+
+.nr-pdp__acc-body p {
+  margin: 0 0 10px;
+}
+
+.nr-pdp__acc-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 8. Kupi više, plati manje ---------- */
+.nr-pdp__bundle {
+  margin-top: 22px;
+  padding: 17px;
+  background: var(--nr-cream);
+}
+
+.nr-pdp__bundle-title {
+  margin-top: 4px;
+  font-family: var(--nr-serif);
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__bundle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6.5px;
+  margin-top: 12px;
+}
+
+.nr-pdp__bundle-row {
+  display: flex;
+  align-items: center;
+  min-height: 77px;
+  padding: 6px 8px 6px 11px;
+  background: #ffffff;
+}
+
+.nr-pdp__bundle-check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0 9px 0 0;
+  accent-color: var(--nr-ink);
+  cursor: pointer;
+}
+
+.nr-pdp__bundle-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  background: #f2f0ec;
+}
+
+.nr-pdp__bundle-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nr-pdp__bundle-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 11px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__bundle-price {
+  flex: none;
+  margin-left: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__bundle-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 13px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--nr-ink);
+}
+
+.nr-pdp__bundle-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 39px;
+  margin-top: 13px;
+  border: 1px solid var(--nr-ink);
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+  transition: background 0.2s, color 0.2s;
+}
+
+.nr-pdp__bundle-add:hover {
+  background: var(--nr-ink);
+  color: #ffffff;
+}
+
+.nr-pdp__bundle-add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
    11. TABLET I MOBILNI
    ============================================================ */
 
@@ -1040,6 +1556,27 @@
 
   .nr-sd__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Stranica proizvoda: slika iznad, informacije ispod */
+  .nr-pdp__grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+    margin-top: 16px;
+  }
+
+  .nr-pdp__title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .nr-pdp__badge {
+    top: 16px;
+    left: 16px;
+    height: 40px;
+    padding: 0 16px;
+    font-size: 20px;
+    line-height: 40px;
   }
 
   /* Hero */

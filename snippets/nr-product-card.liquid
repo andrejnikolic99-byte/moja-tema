@@ -18,13 +18,11 @@
     2. Zvezdice i ocena (polja "Ocena" i "Broj ocena" na proizvodu)
     3. Naziv
     4. Cena i stara (precrtana) cena
-    5. Dugme "Dodaj u korpu"
+    5. Dugme "Dodaj u korpu" (vodi na stranicu proizvoda)
   ============================================================
 {%- endcomment -%}
 
 {%- liquid
-  assign variant = product.selected_or_first_available_variant
-
   assign on_sale = false
   if product.compare_at_price > product.price
     assign on_sale = true
@@ -48,13 +46,14 @@
   <a href="{{ product.url }}" class="nr-card__media" tabindex="-1">
 
     {%- if product.featured_image -%}
+      {%- assign image_alt = product.featured_image.alt | default: product.title -%}
       {{
         product.featured_image
         | image_url: width: 600
         | image_tag:
           widths: '300, 450, 600',
           sizes: '(min-width: 990px) 274px, 50vw',
-          alt: product.featured_image.alt | default: product.title,
+          alt: image_alt,
           loading: 'lazy'
       }}
     {%- else -%}
@@ -120,24 +119,19 @@
   </div>
 
 
-  {%- comment -%} ---------- 5. Dugme "Dodaj u korpu" ---------- {%- endcomment -%}
-  {%- form 'product', product, class: 'nr-card__form' -%}
-
-    <input type="hidden" name="id" value="{{ variant.id }}">
-
-    <button
-      type="submit"
-      name="add"
-      class="nr-btn nr-card__btn"
-      {% unless product.available %}disabled{% endunless %}
-    >
-      {%- if product.available -%}
-        {{- button_label | escape -}}
-      {%- else -%}
-        {{- 'products.product.sold_out' | t -}}
-      {%- endif -%}
-    </button>
-
-  {%- endform -%}
+  {%- comment -%}
+    ---------- 5. Dugme "Dodaj u korpu" ----------
+    Vodi na stranicu proizvoda, gde kupac bira nijansu i količinu.
+  {%- endcomment -%}
+  <a
+    href="{{ product.url }}"
+    class="nr-btn nr-card__btn{% unless product.available %} is-disabled{% endunless %}"
+  >
+    {%- if product.available -%}
+      {{- button_label | escape -}}
+    {%- else -%}
+      {{- 'products.product.sold_out' | t -}}
+    {%- endif -%}
+  </a>
 
 </div>

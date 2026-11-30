@@ -10,7 +10,7 @@
     5. Traka za pretragu + padajući prozor
        (snippets/nr-search-dropdown.liquid)
     6. Mobilni meni
-    7. Skripta (otvaranje pretrage i mobilnog menija)
+    7. Skripta (pretraga, padajući prozor, mobilni meni)
     8. Schema – podešavanja u theme editoru
   ============================================================
 {%- endcomment -%}
@@ -374,15 +374,56 @@
     });
 
     searchClose.addEventListener('click', function () {
+      setDropdown(false);
       setSearch(false);
       searchToggle.focus();
     });
 
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !searchPanel.hidden) {
+      if (event.key !== 'Escape' || searchPanel.hidden) {
+        return;
+      }
+
+      /* Esc prvo zatvara padajući prozor, a drugi Esc celu pretragu */
+      if (searchPanel.classList.contains('is-dropdown-open')) {
+        setDropdown(false);
+      } else {
         setSearch(false);
       }
     });
+
+    /* ---------- Padajući prozor: otvara se na klik u polje za pretragu ---------- */
+    var searchWrap = header.querySelector('.nr-search__wrap');
+
+    function setDropdown(open) {
+      searchPanel.classList.toggle('is-dropdown-open', open);
+    }
+
+    if (searchInput && searchWrap && searchPanel.classList.contains('nr-search--dropdown')) {
+
+      /* Klik u polje (ili Tab do polja) otvara prozor */
+      searchInput.addEventListener('focus', function () {
+        setDropdown(true);
+      });
+
+      searchInput.addEventListener('click', function () {
+        setDropdown(true);
+      });
+
+      /* Klik bilo gde van pretrage zatvara prozor */
+      document.addEventListener('click', function (event) {
+        if (!searchWrap.contains(event.target)) {
+          setDropdown(false);
+        }
+      });
+
+      /* Tab-om izađeš iz pretrage i prozor se zatvori */
+      searchWrap.addEventListener('focusout', function (event) {
+        if (event.relatedTarget && !searchWrap.contains(event.relatedTarget)) {
+          setDropdown(false);
+        }
+      });
+    }
 
     /* ---------- "Vidi sve rezultate" vodi na pretragu ukucanog teksta ---------- */
     var viewAll = header.querySelector('[data-nr-view-all]');
@@ -500,7 +541,7 @@
       "type": "checkbox",
       "id": "sd_enable",
       "label": "Prikaži padajući prozor",
-      "info": "Otvara se kad pređeš mišem preko pretrage ili klikneš u polje.",
+      "info": "Otvara se kad klikneš u polje za pretragu.",
       "default": true
     },
     {
