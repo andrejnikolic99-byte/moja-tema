@@ -1,0 +1,53 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – PROPORCIONALNO SMANJIVANJE SA PROZOROM
+  ============================================================
+  Dizajn je napravljen za širinu od 1440px.
+  Kad je prozor uži od 1440px (a širi od 990px), sve NR sekcije
+  se smanje u istoj razmeri, pa stranica izgleda isto
+  na svakoj rezoluciji (samo manja).
+
+    - 1440px i šire  → prava veličina (zoom 1)
+    - 990px – 1439px → sve se smanjuje proporcionalno
+    - ispod 990px    → mobilni izgled (bez smanjivanja)
+
+  Skripta upisuje razmeru u CSS promenljivu --nr-zoom,
+  a nr-theme.css je primenjuje na sve elemente sa klasom .nr.
+
+  Poziva se u layout/theme.liquid, u <head>:
+    {% render 'nr-scale' %}
+  ============================================================
+{%- endcomment -%}
+
+<script>
+  (function () {
+    var root = document.documentElement;
+
+    /* Širina za koju je dizajn napravljen */
+    var designWidth = 1440;
+
+    /* Ispod ove širine važi mobilni izgled */
+    var mobileBelow = 990;
+
+    function updateZoom() {
+      var width = root.clientWidth;
+      var zoom = 1;
+
+      if (width >= mobileBelow && width < designWidth) {
+        zoom = width / designWidth;
+      }
+
+      root.style.setProperty('--nr-zoom', zoom);
+    }
+
+    updateZoom();
+
+    /* Ponovo izračunaj kad se promeni širina prozora */
+    window.addEventListener('resize', updateZoom);
+
+    /* ...i kad se pojavi traka za skrolovanje (menja širinu stranice) */
+    if (window.ResizeObserver) {
+      new ResizeObserver(updateZoom).observe(root);
+    }
+  })();
+</script>

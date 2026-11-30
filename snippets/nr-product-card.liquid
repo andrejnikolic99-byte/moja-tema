@@ -15,7 +15,7 @@
 
   Delovi:
     1. Slika + bedž "Akcija"
-    2. Zvezdice i ocena (iz Shopify metafield-a "reviews")
+    2. Zvezdice i ocena (polja "Ocena" i "Broj ocena" na proizvodu)
     3. Naziv
     4. Cena i stara (precrtana) cena
     5. Dugme "Dodaj u korpu"
@@ -30,8 +30,15 @@
     assign on_sale = true
   endif
 
+  # Ocena: prvo iz aplikacije za recenzije (reviews.*),
+  # a ako je nema, iz polja "Ocena" i "Broj ocena" na proizvodu u adminu (custom.*)
   assign rating = product.metafields.reviews.rating.value
   assign rating_count = product.metafields.reviews.rating_count.value
+
+  if rating == blank
+    assign rating = product.metafields.custom.ocena.value
+    assign rating_count = product.metafields.custom.broj_ocena.value
+  endif
 -%}
 
 <div class="nr-card">

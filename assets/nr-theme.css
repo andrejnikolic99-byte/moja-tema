@@ -14,7 +14,7 @@
      8. Mobilni meni
      9. Hero
     10. Crna traka
-    11. Tablet i mobilni
+    11. Proporcionalno smanjivanje, tablet i mobilni
 
    Sve mere su u px namerno: Dawn menja veličinu rem jedinice.
    ============================================================ */
@@ -975,10 +975,12 @@
    11. TABLET I MOBILNI
    ============================================================ */
 
-/* ---------- Manji laptop ---------- */
-@media (max-width: 1199px) {
-  .nr-header__cta {
-    display: none;
+/* ---------- Laptop i desktop: proporcionalno smanjivanje ----------
+   Između 990px i 1440px sve NR sekcije se smanje u istoj razmeri
+   (razmeru računa snippets/nr-scale.liquid), pa izgled ostaje isti. */
+@media (min-width: 990px) {
+  .nr {
+    zoom: var(--nr-zoom, 1);
   }
 }
 

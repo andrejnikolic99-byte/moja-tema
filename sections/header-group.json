@@ -91,9 +91,15 @@
         "search_placeholder": "Pretraži",
         "search_open": true,
         "sd_enable": true,
-        "sd_always_open": true,
-        "sd_pages_menu": "main-menu",
-        "sd_blogs_menu": "footer"
+        "sd_always_open": false,
+        "sd_pages_menu": "pretraga-stranice",
+        "sd_blogs_menu": "pretraga-blogovi",
+        "sd_products": [
+          "the-compare-at-price-snowboard",
+          "the-complete-snowboard",
+          "the-videographer-snowboard",
+          "the-collection-snowboard-hydrogen"
+        ]
       }
     }
   },
