@@ -23,12 +23,21 @@
 
 {{ 'nr-theme.css' | asset_url | stylesheet_tag }}
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&display=swap"
->
+{%- comment -%}
+  Font za logo i naslove (Bodoni Moda) iz Shopify biblioteke fontova.
+  Menja se u theme editoru: NR header → "Font za logo i naslove".
+  "html .nr" je namerno jači od ".nr" u nr-theme.css,
+  da bi ovaj font važio i za hero i ostale NR sekcije.
+{%- endcomment -%}
+{%- assign serif_font = section.settings.serif_font -%}
+
+<style>
+  {{ serif_font | font_face: font_display: 'swap' }}
+
+  html .nr {
+    --nr-serif: {{ serif_font.family }}, {{ serif_font.fallback_families }};
+  }
+</style>
 
 {%- comment -%} Dawn-ovo obaveštenje "Dodato u korpu" {%- endcomment -%}
 <link
@@ -74,7 +83,7 @@
             data-nr-menu-toggle
           >
             {%- render 'nr-icon', name: 'menu', stroke: 1.3 -%}
-            <span class="visually-hidden">Meni</span>
+            <span class="visually-hidden">{{ 'sections.header.menu' | t }}</span>
           </button>
 
           <a href="{{ routes.root_url }}" class="nr-header__logo">
@@ -189,7 +198,7 @@
               class="nr-header__icon nr-header__icon--user"
             >
               {%- render 'nr-icon', name: 'user', stroke: 1.3 -%}
-              <span class="visually-hidden">{{ 'customer.account_fallback' | t }}</span>
+              <span class="visually-hidden">{{ 'customer.log_in' | t }}</span>
             </a>
 
             {%- comment -%} Korpa (id mora ostati cart-icon-bubble zbog Dawn-a) {%- endcomment -%}
@@ -259,7 +268,7 @@
         <button
           type="button"
           class="nr-search__close"
-          aria-label="{{ 'general.accessibility.close' | t }}"
+          aria-label="{{ 'accessibility.close' | t }}"
           data-nr-search-close
         >
           {%- render 'nr-icon', name: 'close', stroke: 1.3 -%}
@@ -409,6 +418,12 @@
       "id": "logo_text",
       "label": "Tekstualni logo",
       "default": "nude&rude"
+    },
+    {
+      "type": "font_picker",
+      "id": "serif_font",
+      "label": "Font za logo i naslove",
+      "default": "bodoni_moda_n4"
     },
     {
       "type": "header",
