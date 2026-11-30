@@ -1,0 +1,129 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – PADAJUĆI PROZOR PRETRAGE
+  ============================================================
+  Otvara se kad pređeš mišem preko trake za pretragu
+  ili klikneš u polje. Poziva ga sections/nr-header.liquid:
+
+    {% render 'nr-search-dropdown', s: section.settings %}
+
+  Svi tekstovi, meniji i proizvodi se biraju u theme editoru:
+  NR header → "Padajući prozor pretrage".
+
+  Delovi:
+    1. Leva kolona – Stranice (meni)
+    2. Leva kolona – Blogovi (meni)
+    3. Desna kolona – Proizvodi (4 kartice)
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign view_all_link = s.sd_view_all_link | default: routes.all_products_collection_url
+
+  assign products = s.sd_products
+  if products == blank
+    assign products = collections.all.products
+  endif
+-%}
+
+<div class="nr-sd" id="NrSearchDropdown">
+  <div class="nr-sd__inner">
+
+
+    {%- comment -%}
+      ------------------------------------------------------------
+      LEVA KOLONA
+      ------------------------------------------------------------
+    {%- endcomment -%}
+
+    <div class="nr-sd__aside">
+
+      {%- comment -%} ---------- 1. Stranice ---------- {%- endcomment -%}
+      {%- if s.sd_pages_menu != blank and s.sd_pages_menu.links.size > 0 -%}
+        <div class="nr-sd__group">
+
+          <p class="nr-sd__heading">
+            {{- s.sd_pages_heading | escape -}}
+          </p>
+
+          <ul class="nr-sd__links">
+            {%- for link in s.sd_pages_menu.links limit: 5 -%}
+              <li>
+                <a href="{{ link.url }}" class="nr-sd__link">
+                  {{- link.title | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} ---------- 2. Blogovi ---------- {%- endcomment -%}
+      {%- if s.sd_blogs_menu != blank and s.sd_blogs_menu.links.size > 0 -%}
+        <div class="nr-sd__group">
+
+          <p class="nr-sd__heading">
+            {{- s.sd_blogs_heading | escape -}}
+          </p>
+
+          <ul class="nr-sd__links">
+            {%- for link in s.sd_blogs_menu.links limit: 5 -%}
+              <li>
+                <a href="{{ link.url }}" class="nr-sd__link">
+                  {{- link.title | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+        </div>
+      {%- endif -%}
+
+    </div>
+
+
+    {%- comment -%}
+      ------------------------------------------------------------
+      3. DESNA KOLONA – PROIZVODI
+      ------------------------------------------------------------
+    {%- endcomment -%}
+
+    <div class="nr-sd__main">
+
+      <div class="nr-sd__main-head">
+
+        <p class="nr-sd__heading nr-sd__heading--line">
+          {{- s.sd_products_heading | escape -}}
+        </p>
+
+        {%- if s.sd_view_all_label != blank -%}
+          <a
+            href="{{ view_all_link }}"
+            class="nr-sd__view-all"
+            data-nr-view-all
+          >
+            {{- s.sd_view_all_label | escape -}}
+          </a>
+        {%- endif -%}
+
+      </div>
+
+      <ul class="nr-sd__grid">
+        {%- for product in products limit: 4 -%}
+          <li>
+            {%- render 'nr-product-card',
+              product: product,
+              badge_label: s.sd_badge_label,
+              button_label: s.sd_button_label,
+              rating_label: s.sd_rating_label
+            -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+    </div>
+
+
+  </div>
+</div>

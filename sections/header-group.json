@@ -89,7 +89,11 @@
         "cta_label": "Svi proizvodi",
         "cta_link": "shopify://collections/all",
         "search_placeholder": "Pretraži",
-        "search_open": true
+        "search_open": true,
+        "sd_enable": true,
+        "sd_always_open": true,
+        "sd_pages_menu": "main-menu",
+        "sd_blogs_menu": "footer"
       }
     }
   },

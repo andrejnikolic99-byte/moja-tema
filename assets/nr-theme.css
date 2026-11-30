@@ -9,6 +9,8 @@
      5. Header
      6. Korpa sa brojem
      7. Traka za pretragu
+    7a. Padajući prozor pretrage
+    7b. Kartica proizvoda
      8. Mobilni meni
      9. Hero
     10. Crna traka
@@ -49,24 +51,25 @@
   box-sizing: border-box;
 }
 
-.nr a {
+/*
+  Osnovna pravila su u :where(...) da budu "slaba":
+  tako svaka klasa ispod (npr. .nr-btn) može da ih promeni.
+*/
+.nr :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-.nr p,
-.nr h1,
-.nr h2,
-.nr ul {
+.nr :where(p, h1, h2, ul) {
   margin: 0;
   padding: 0;
 }
 
-.nr ul {
+.nr :where(ul) {
   list-style: none;
 }
 
-.nr button {
+.nr :where(button) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -480,6 +483,7 @@
    ============================================================ */
 
 .nr-search {
+  position: relative;
   border-bottom: 1px solid var(--nr-line);
   background: #ffffff;
 }
@@ -541,6 +545,245 @@
 /* X desno */
 .nr-search__close {
   color: #0a0a0a;
+}
+
+
+/* ============================================================
+   7a. PADAJUĆI PROZOR PRETRAGE
+   Otvara se na hover preko trake za pretragu
+   ili kad je kursor u polju (focus).
+   ============================================================ */
+
+/* Zatvoren (podrazumevano) */
+.nr-sd {
+  position: absolute;
+  top: calc(100% - 12px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+  background: #ffffff;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease 0.15s,
+    visibility 0s linear 0.3s;
+}
+
+/* Otvoren */
+.nr-search--dropdown .nr-search__wrap:hover .nr-sd,
+.nr-search--dropdown .nr-search__wrap:focus-within .nr-sd,
+.nr-search--dropdown-open .nr-sd {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Dok je prozor otvoren, donja linija trake se ne vidi */
+.nr-search--dropdown:has(.nr-search__wrap:hover),
+.nr-search--dropdown:has(.nr-search__wrap:focus-within),
+.nr-search--dropdown-open {
+  border-bottom-color: transparent;
+}
+
+.nr-sd__inner {
+  display: flex;
+  gap: 40px;
+  max-width: var(--nr-container);
+  margin: 0 auto;
+  padding: 17px var(--nr-gutter) 32px;
+  border-bottom: 1px solid var(--nr-line);
+}
+
+/* ---------- Leva kolona (stranice, blogovi) ---------- */
+.nr-sd__aside {
+  flex: 0 0 160px;
+}
+
+.nr-sd__group + .nr-sd__group {
+  margin-top: 40px;
+}
+
+/* Naslov sa linijom ispod (STRANICE, BLOGOVI, PROIZVODI) */
+.nr-sd__heading {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--nr-line);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.nr-sd__links {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+}
+
+.nr-sd__link {
+  display: block;
+  padding-left: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.nr-sd__link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Desna kolona (proizvodi) ---------- */
+.nr-sd__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nr-sd__main-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.nr-sd__heading--line {
+  flex: 1 1 auto;
+}
+
+.nr-sd__view-all {
+  padding-bottom: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nr-muted);
+}
+
+.nr-sd__view-all:hover {
+  color: var(--nr-ink);
+}
+
+.nr-sd__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+
+/* ============================================================
+   7b. KARTICA PROIZVODA
+   ============================================================ */
+
+.nr-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Slika ---------- */
+.nr-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 274 / 301;
+  overflow: hidden;
+  background: #f2f0ec;
+}
+
+.nr-card__media img,
+.nr-card__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.nr-card__media:hover img {
+  transform: scale(1.03);
+}
+
+/* Bedž "AKCIJA" */
+.nr-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  height: 25px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: #ffffff;
+  color: var(--nr-ink);
+  font-size: 13px;
+  line-height: 25px;
+  text-transform: uppercase;
+}
+
+/* ---------- Zvezdice i ocena ----------
+   ".nr-card .nr-card__rating" je namerno jače od Dawn-ovog
+   "div:empty { display: none }", da prazan red ostane iste visine. */
+.nr-card .nr-card__rating {
+  display: flex;
+  align-items: center;
+  height: 10px;
+  margin-top: 14px;
+}
+
+.nr-card__stars {
+  display: flex;
+  gap: 3.5px;
+  color: var(--nr-accent);
+}
+
+.nr-card__star--off {
+  color: var(--nr-line);
+}
+
+.nr-card__rating-text {
+  margin-left: 8px;
+  font-size: 10px;
+  line-height: 10px;
+}
+
+/* ---------- Naziv ---------- */
+.nr-card__title {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--nr-serif);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.nr-card__title:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Cena ---------- */
+.nr-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.nr-card__price-old {
+  color: var(--nr-muted);
+}
+
+/* ---------- Dugme ---------- */
+.nr-card__form {
+  margin: 17px 0 0;
+}
+
+.nr-card__btn {
+  width: 100%;
+  height: 42px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.nr-card__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 
@@ -769,6 +1012,32 @@
 
   .nr-ann__locale {
     padding: 0 16px 0 14px;
+  }
+
+  /* Padajući prozor pretrage: kolone jedna ispod druge */
+  .nr-sd__inner {
+    flex-direction: column;
+    gap: 28px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .nr-sd__aside {
+    flex: none;
+    display: flex;
+    gap: 24px;
+  }
+
+  .nr-sd__group {
+    flex: 1 1 0;
+  }
+
+  .nr-sd__group + .nr-sd__group {
+    margin-top: 0;
+  }
+
+  .nr-sd__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Hero */

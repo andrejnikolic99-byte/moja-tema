@@ -7,7 +7,8 @@
     2. Logo
     3. Glavni meni (blokovi)
     4. Dugme + ikonice (pretraga, nalog, korpa)
-    5. Traka za pretragu
+    5. Traka za pretragu + padajući prozor
+       (snippets/nr-search-dropdown.liquid)
     6. Mobilni meni
     7. Skripta (otvaranje pretrage i mobilnog menija)
     8. Schema – podešavanja u theme editoru
@@ -226,12 +227,24 @@
     ------------------------------------------------------------
   {%- endcomment -%}
 
+  {%- liquid
+    assign search_class = 'nr-search'
+
+    if section.settings.sd_enable
+      assign search_class = search_class | append: ' nr-search--dropdown'
+    endif
+
+    if section.settings.sd_enable and section.settings.sd_always_open
+      assign search_class = search_class | append: ' nr-search--dropdown-open'
+    endif
+  -%}
+
   <div
-    class="nr-search"
+    class="{{ search_class }}"
     id="NrSearch"
     {% unless section.settings.search_open %}hidden{% endunless %}
   >
-    <div class="nr-container">
+    <div class="nr-container nr-search__wrap">
       <div class="nr-search__inner">
 
         <form
@@ -275,6 +288,12 @@
         </button>
 
       </div>
+
+      {%- comment -%} Padajući prozor (stranice, blogovi, proizvodi) {%- endcomment -%}
+      {%- if section.settings.sd_enable -%}
+        {%- render 'nr-search-dropdown', s: section.settings -%}
+      {%- endif -%}
+
     </div>
   </div>
 
@@ -364,6 +383,23 @@
         setSearch(false);
       }
     });
+
+    /* ---------- "Vidi sve rezultate" vodi na pretragu ukucanog teksta ---------- */
+    var viewAll = header.querySelector('[data-nr-view-all]');
+
+    if (viewAll && searchInput) {
+      var viewAllDefault = viewAll.getAttribute('href');
+
+      searchInput.addEventListener('input', function () {
+        var term = searchInput.value.trim();
+
+        if (term) {
+          viewAll.setAttribute('href', '{{ routes.search_url }}?q=' + encodeURIComponent(term));
+        } else {
+          viewAll.setAttribute('href', viewAllDefault);
+        }
+      });
+    }
 
     /* ---------- Mobilni meni ---------- */
     var menuButton = header.querySelector('[data-nr-menu-toggle]');
@@ -455,6 +491,90 @@
       "id": "search_open",
       "label": "Pretraga otvorena pri učitavanju",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Padajući prozor pretrage"
+    },
+    {
+      "type": "checkbox",
+      "id": "sd_enable",
+      "label": "Prikaži padajući prozor",
+      "info": "Otvara se kad pređeš mišem preko pretrage ili klikneš u polje.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sd_always_open",
+      "label": "Drži ga stalno otvorenog (samo za uređivanje)",
+      "info": "Uključi dok menjaš izgled u editoru, pa isključi.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "sd_pages_heading",
+      "label": "Naslov – stranice",
+      "default": "Stranice"
+    },
+    {
+      "type": "link_list",
+      "id": "sd_pages_menu",
+      "label": "Meni – stranice",
+      "info": "Napravi meni u Online Store → Navigation."
+    },
+    {
+      "type": "text",
+      "id": "sd_blogs_heading",
+      "label": "Naslov – blogovi",
+      "default": "Blogovi"
+    },
+    {
+      "type": "link_list",
+      "id": "sd_blogs_menu",
+      "label": "Meni – blogovi"
+    },
+    {
+      "type": "text",
+      "id": "sd_products_heading",
+      "label": "Naslov – proizvodi",
+      "default": "Proizvodi"
+    },
+    {
+      "type": "product_list",
+      "id": "sd_products",
+      "label": "Proizvodi",
+      "info": "Ako ne izabereš, prikazuju se prva 4 proizvoda iz prodavnice.",
+      "limit": 4
+    },
+    {
+      "type": "text",
+      "id": "sd_view_all_label",
+      "label": "Tekst linka desno",
+      "default": "Vidi sve rezultate"
+    },
+    {
+      "type": "url",
+      "id": "sd_view_all_link",
+      "label": "Link desno",
+      "info": "Kad kupac kuca u pretragu, link automatski vodi na rezultate pretrage."
+    },
+    {
+      "type": "text",
+      "id": "sd_badge_label",
+      "label": "Bedž za proizvode na akciji",
+      "default": "Akcija"
+    },
+    {
+      "type": "text",
+      "id": "sd_rating_label",
+      "label": "Reč posle broja ocena",
+      "default": "ocena"
+    },
+    {
+      "type": "text",
+      "id": "sd_button_label",
+      "label": "Tekst dugmeta",
+      "default": "Dodaj u korpu"
     }
   ],
   "blocks": [

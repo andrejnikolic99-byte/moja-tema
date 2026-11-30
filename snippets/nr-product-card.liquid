@@ -1,0 +1,136 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – KARTICA PROIZVODA
+  ============================================================
+  Koristi se u padajućem prozoru pretrage, a kasnije može
+  i u listama proizvoda (bestselleri, kolekcije...).
+
+  Upotreba:
+    {% render 'nr-product-card',
+      product: product,
+      badge_label: 'Akcija',
+      button_label: 'Dodaj u korpu',
+      rating_label: 'ocena'
+    %}
+
+  Delovi:
+    1. Slika + bedž "Akcija"
+    2. Zvezdice i ocena (iz Shopify metafield-a "reviews")
+    3. Naziv
+    4. Cena i stara (precrtana) cena
+    5. Dugme "Dodaj u korpu"
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+-%}
+
+<div class="nr-card">
+
+
+  {%- comment -%} ---------- 1. Slika + bedž ---------- {%- endcomment -%}
+  <a href="{{ product.url }}" class="nr-card__media" tabindex="-1">
+
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 600
+        | image_tag:
+          widths: '300, 450, 600',
+          sizes: '(min-width: 990px) 274px, 50vw',
+          alt: product.featured_image.alt | default: product.title,
+          loading: 'lazy'
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'nr-card__placeholder' }}
+    {%- endif -%}
+
+    {%- if on_sale and badge_label != blank -%}
+      <span class="nr-card__badge">
+        {{- badge_label | escape -}}
+      </span>
+    {%- endif -%}
+
+  </a>
+
+
+  {%- comment -%}
+    ---------- 2. Zvezdice i ocena ----------
+    Ako proizvod nema ocenu, red ostaje prazan iste visine,
+    da bi nazivi i cene u svim karticama bili u istoj liniji.
+  {%- endcomment -%}
+  <div class="nr-card__rating{% if rating == blank %} nr-card__rating--empty{% endif %}">
+    {%- if rating != blank -%}
+
+      {%- liquid
+        assign full_stars = rating.rating | round
+        assign rating_value = rating.rating | round: 1
+        assign rating_max = rating.scale_max | round: 1
+      -%}
+
+      <span class="nr-card__stars" aria-hidden="true">
+        {%- for i in (1..5) -%}
+          <span class="nr-card__star{% if i > full_stars %} nr-card__star--off{% endif %}">
+            {%- render 'nr-icon', name: 'star', width: 9 -%}
+          </span>
+        {%- endfor -%}
+      </span>
+
+      <span class="nr-card__rating-text">
+        {{- rating_value }}/{{ rating_max }} ({{ rating_count }} {{ rating_label | escape -}})
+      </span>
+
+    {%- endif -%}
+  </div>
+
+
+  {%- comment -%} ---------- 3. Naziv ---------- {%- endcomment -%}
+  <a href="{{ product.url }}" class="nr-card__title">
+    {{- product.title | escape -}}
+  </a>
+
+
+  {%- comment -%} ---------- 4. Cena ---------- {%- endcomment -%}
+  <div class="nr-card__price">
+    <span class="nr-card__price-now">
+      {{- product.price | money_with_currency -}}
+    </span>
+
+    {%- if on_sale -%}
+      <s class="nr-card__price-old">
+        {{- product.compare_at_price | money_with_currency -}}
+      </s>
+    {%- endif -%}
+  </div>
+
+
+  {%- comment -%} ---------- 5. Dugme "Dodaj u korpu" ---------- {%- endcomment -%}
+  {%- form 'product', product, class: 'nr-card__form' -%}
+
+    <input type="hidden" name="id" value="{{ variant.id }}">
+
+    <button
+      type="submit"
+      name="add"
+      class="nr-btn nr-card__btn"
+      {% unless product.available %}disabled{% endunless %}
+    >
+      {%- if product.available -%}
+        {{- button_label | escape -}}
+      {%- else -%}
+        {{- 'products.product.sold_out' | t -}}
+      {%- endif -%}
+    </button>
+
+  {%- endform -%}
+
+</div>
