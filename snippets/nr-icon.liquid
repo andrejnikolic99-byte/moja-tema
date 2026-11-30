@@ -1,0 +1,221 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – IKONICE
+  ============================================================
+  Svaka ikonica je nacrtana u svojoj tačnoj veličini iz dizajna.
+  Boja ikonice = boja teksta oko nje (currentColor).
+
+  Upotreba:
+    {% render 'nr-icon', name: 'truck' %}
+    {% render 'nr-icon', name: 'truck', small: true %}
+    {% render 'nr-icon', name: 'truck', width: 15, stroke: 1.1 %}
+
+  Parametri:
+    name   – ime ikonice (vidi listu ispod)
+    small  – true = manja verzija (crna traka)
+    width  – ručno zadata širina u px (ima prednost nad small)
+    stroke – debljina linije u px (podrazumevano 1.2)
+
+  Imena:
+    truck, hand, box, leaf, rabbit,
+    search, user, basket, close, menu,
+    chevron, check, star
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign vw = 24
+  assign vh = 24
+  assign sm = 24
+-%}
+
+{%- case name -%}
+
+  {%- comment -%} ---------- Kamion (dostava) ---------- {%- endcomment -%}
+  {%- when 'truck' -%}
+    {%- assign vw = 18 -%}
+    {%- assign vh = 12 -%}
+    {%- assign sm = 15 -%}
+    {%- capture paths -%}
+      <path d="M0.75 9.25V0.75H11.75V9.25"/>
+      <path d="M0.75 6.25H11.75"/>
+      <path d="M11.75 1.75H15L17.25 4.25V9.25"/>
+      <path d="M11.75 4.75H17.25"/>
+      <path d="M0.75 9.25H3"/>
+      <path d="M6.25 9.25H9.75"/>
+      <path d="M15 9.25H17.25"/>
+      <circle cx="4.6" cy="10" r="1.5"/>
+      <circle cx="13.4" cy="10" r="1.5"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Ruka sa novčićima (plaćanje) ---------- {%- endcomment -%}
+  {%- when 'hand' -%}
+    {%- assign vw = 18 -%}
+    {%- assign vh = 13 -%}
+    {%- assign sm = 16 -%}
+    {%- capture paths -%}
+      <path d="M0.75 7.4H2.75V12.25H0.75Z"/>
+      <path d="M2.75 8L6.4 5.75H9.6C10.4 5.75 10.9 6.3 10.9 7S10.4 8.25 9.6 8.25H6.9"/>
+      <path d="M2.75 12.25H10.6L16.2 9.3C17 8.8 17.2 7.9 16.7 7.3C16.2 6.7 15.4 6.7 14.8 7.1L11.4 8.9"/>
+      <circle cx="13.1" cy="2.75" r="2"/>
+      <circle cx="15.1" cy="5.75" r="2"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Paket (kutija) ---------- {%- endcomment -%}
+  {%- when 'box' -%}
+    {%- assign vw = 15 -%}
+    {%- assign vh = 16 -%}
+    {%- assign sm = 13 -%}
+    {%- capture paths -%}
+      <path d="M7.5 0.75L14.25 4.5V11.5L7.5 15.25L0.75 11.5V4.5Z"/>
+      <path d="M0.75 4.5L7.5 8.25L14.25 4.5"/>
+      <path d="M7.5 8.25V15.25"/>
+      <path d="M4.1 2.6L10.9 6.4V9.6"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Listići (prirodni sastojci) ---------- {%- endcomment -%}
+  {%- when 'leaf' -%}
+    {%- assign vw = 16 -%}
+    {%- assign vh = 12 -%}
+    {%- assign sm = 16 -%}
+    {%- capture paths -%}
+      <path d="M7.4 11.5V7.2"/>
+      <path d="M7.4 8.6C4.6 9.4 1.4 7.9 0.75 3.4C4.6 3.1 6.9 5 7.4 8.6Z"/>
+      <path d="M2.9 5L6.4 7.9"/>
+      <path d="M7.4 7.2C7.2 3.1 10 0.75 15.25 0.75C15.3 5.2 12.5 7.6 7.4 7.2Z"/>
+      <path d="M9.4 5.4L13.2 2.6"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Zeka (cruelty-free) ---------- {%- endcomment -%}
+  {%- when 'rabbit' -%}
+    {%- assign vw = 11 -%}
+    {%- assign vh = 15 -%}
+    {%- assign sm = 11 -%}
+    {%- capture paths -%}
+      <path d="M3.9 6.4C2 5.2 0.8 2.9 1 0.8C2.9 1.1 4.6 3.2 4.8 6"/>
+      <path d="M7.1 6.4C9 5.2 10.2 2.9 10 0.8C8.1 1.1 6.4 3.2 6.2 6"/>
+      <ellipse cx="5.5" cy="10.3" rx="4.75" ry="4.05"/>
+      <path d="M3.6 9.6V9.8"/>
+      <path d="M7.4 9.6V9.8"/>
+      <path d="M4.5 12.2C5 12.9 6 12.9 6.5 12.2"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Lupa (pretraga) ---------- {%- endcomment -%}
+  {%- when 'search' -%}
+    {%- assign vw = 12 -%}
+    {%- assign vh = 12 -%}
+    {%- assign sm = 11 -%}
+    {%- capture paths -%}
+      <circle cx="5" cy="5" r="4.4"/>
+      <path d="M8.1 8.1L11.3 11.3"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Korisnik (nalog) ---------- {%- endcomment -%}
+  {%- when 'user' -%}
+    {%- assign vw = 20 -%}
+    {%- assign vh = 20 -%}
+    {%- assign sm = 20 -%}
+    {%- capture paths -%}
+      <circle cx="10" cy="5.3" r="4.55"/>
+      <path d="M0.8 19.6C0.8 14.2 4.9 10.9 10 10.9S19.2 14.2 19.2 19.6"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Korpa ---------- {%- endcomment -%}
+  {%- when 'basket' -%}
+    {%- assign vw = 18 -%}
+    {%- assign vh = 20 -%}
+    {%- assign sm = 18 -%}
+    {%- capture paths -%}
+      <path d="M0.5 9.5H17.5"/>
+      <path d="M1.5 9.5L2.1 19.25H16.4L17 9.5"/>
+      <path d="M4.8 9.5L9 4.6L13.2 9.5"/>
+      <path d="M5.6 12V16.4"/>
+      <path d="M9.25 12V16.4"/>
+      <path d="M12.9 12V16.4"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- X (zatvori) ---------- {%- endcomment -%}
+  {%- when 'close' -%}
+    {%- assign vw = 12 -%}
+    {%- assign vh = 12 -%}
+    {%- assign sm = 12 -%}
+    {%- capture paths -%}
+      <path d="M0.75 0.75L11.25 11.25"/>
+      <path d="M11.25 0.75L0.75 11.25"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Hamburger (mobilni meni) ---------- {%- endcomment -%}
+  {%- when 'menu' -%}
+    {%- assign vw = 20 -%}
+    {%- assign vh = 14 -%}
+    {%- assign sm = 20 -%}
+    {%- capture paths -%}
+      <path d="M0.75 0.75H19.25"/>
+      <path d="M0.75 7H19.25"/>
+      <path d="M0.75 13.25H19.25"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Strelica nadole ---------- {%- endcomment -%}
+  {%- when 'chevron' -%}
+    {%- assign vw = 10 -%}
+    {%- assign vh = 6 -%}
+    {%- assign sm = 9 -%}
+    {%- capture paths -%}
+      <path d="M0.75 0.75L5 5L9.25 0.75"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Kvačica u crnom krugu ---------- {%- endcomment -%}
+  {%- when 'check' -%}
+    {%- assign vw = 18 -%}
+    {%- assign vh = 18 -%}
+    {%- assign sm = 18 -%}
+    {%- capture paths -%}
+      <circle cx="9" cy="9" r="9" fill="currentColor" stroke="none"/>
+      <path d="M5.2 9.3L7.7 11.8L12.8 6.5" stroke="#ffffff" stroke-width="1.6"/>
+    {%- endcapture -%}
+
+  {%- comment -%} ---------- Zvezdica (popunjena) ---------- {%- endcomment -%}
+  {%- when 'star' -%}
+    {%- assign vw = 12 -%}
+    {%- assign vh = 12 -%}
+    {%- assign sm = 12 -%}
+    {%- capture paths -%}
+      <path d="M6 0.4L7.6 4L11.6 4.4L8.6 7.1L9.5 11.1L6 9.1L2.5 11.1L3.4 7.1L0.4 4.4L4.4 4Z" fill="currentColor" stroke="none"/>
+    {%- endcapture -%}
+
+{%- endcase -%}
+
+{%- comment -%} ---------- Računanje veličine ---------- {%- endcomment -%}
+{%- liquid
+  assign w = vw
+
+  if small
+    assign w = sm
+  endif
+
+  if width
+    assign w = width
+  endif
+
+  assign h = w | times: 1.0 | times: vh | divided_by: vw | round: 2
+
+  assign stroke_px = stroke | default: 1.2
+  assign sw = stroke_px | times: 1.0 | times: vw | divided_by: w | round: 3
+-%}
+
+{%- comment -%} ---------- SVG ---------- {%- endcomment -%}
+<svg
+  class="nr-icon nr-icon--{{ name }}"
+  width="{{ w }}"
+  height="{{ h }}"
+  viewBox="0 0 {{ vw }} {{ vh }}"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="{{ sw }}"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {{ paths }}
+</svg>

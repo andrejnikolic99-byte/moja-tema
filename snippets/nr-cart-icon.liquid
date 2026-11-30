@@ -1,0 +1,35 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – IKONICA KORPE SA BROJEM ARTIKALA
+  ============================================================
+  Koriste je:
+    - sections/nr-header.liquid
+    - sections/cart-icon-bubble.liquid
+      (Dawn je ponovo učitava posle "Dodaj u korpu")
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign count_label = cart.item_count
+
+  if cart.item_count > 99
+    assign count_label = '99+'
+  endif
+-%}
+
+<span class="nr-cart">
+
+  {%- comment -%} Korpa {%- endcomment -%}
+  {%- render 'nr-icon', name: 'basket', stroke: 1.1 -%}
+
+  {%- comment -%} Narandžasti broj {%- endcomment -%}
+  <span class="nr-cart__count" aria-hidden="true">
+    {{- count_label -}}
+  </span>
+
+  {%- comment -%} Tekst za čitače ekrana {%- endcomment -%}
+  <span class="visually-hidden">
+    {{- 'sections.header.cart_count' | t: count: cart.item_count -}}
+  </span>
+
+</span>

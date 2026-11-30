@@ -1,0 +1,509 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – HEADER
+  ============================================================
+  Delovi:
+    1. Stilovi i fontovi
+    2. Logo
+    3. Glavni meni (blokovi)
+    4. Dugme + ikonice (pretraga, nalog, korpa)
+    5. Traka za pretragu
+    6. Mobilni meni
+    7. Skripta (otvaranje pretrage i mobilnog menija)
+    8. Schema – podešavanja u theme editoru
+  ============================================================
+{%- endcomment -%}
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  1. STILOVI I FONTOVI
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{{ 'nr-theme.css' | asset_url | stylesheet_tag }}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&display=swap"
+>
+
+{%- comment -%} Dawn-ovo obaveštenje "Dodato u korpu" {%- endcomment -%}
+<link
+  rel="stylesheet"
+  href="{{ 'component-cart-notification.css' | asset_url }}"
+  media="print"
+  onload="this.media='all'"
+>
+<script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
+
+
+{%- liquid
+  assign cta_link = section.settings.cta_link | default: routes.all_products_collection_url
+
+  assign search_expanded = 'false'
+
+  if section.settings.search_open
+    assign search_expanded = 'true'
+  endif
+-%}
+
+
+<header class="nr nr-header" id="NrHeader">
+
+  <div class="nr-header__bar">
+    <div class="nr-container nr-container--pad">
+      <div class="nr-header__inner">
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          2. LOGO (+ dugme za mobilni meni)
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        <div class="nr-header__brand">
+
+          <button
+            type="button"
+            class="nr-header__icon nr-header__menu-btn"
+            aria-controls="NrMobileNav"
+            aria-expanded="false"
+            data-nr-menu-toggle
+          >
+            {%- render 'nr-icon', name: 'menu', stroke: 1.3 -%}
+            <span class="visually-hidden">Meni</span>
+          </button>
+
+          <a href="{{ routes.root_url }}" class="nr-header__logo">
+            {%- if section.settings.logo != blank -%}
+
+              {%- liquid
+                assign logo_w = section.settings.logo_width
+                assign logo_h = logo_w | divided_by: section.settings.logo.aspect_ratio | round
+              -%}
+
+              {{
+                section.settings.logo
+                | image_url: width: 600
+                | image_tag: width: logo_w, height: logo_h, alt: shop.name, loading: 'eager'
+              }}
+
+            {%- else -%}
+
+              {{ section.settings.logo_text | default: shop.name | escape }}
+
+            {%- endif -%}
+          </a>
+
+        </div>
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          3. GLAVNI MENI
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        <nav class="nr-nav" aria-label="Glavni meni">
+          {%- for block in section.blocks -%}
+
+            {%- liquid
+              assign submenu = block.settings.submenu
+              assign has_sub = false
+
+              if submenu != blank and submenu.links.size > 0
+                assign has_sub = true
+              endif
+
+              assign show_arrow = false
+
+              if has_sub or block.settings.show_arrow
+                assign show_arrow = true
+              endif
+            -%}
+
+            <div class="nr-nav__item" {{ block.shopify_attributes }}>
+
+              <a
+                href="{{ block.settings.link | default: '#' }}"
+                class="nr-nav__link"
+                {% if has_sub %}aria-haspopup="true"{% endif %}
+              >
+                {{ block.settings.label | escape }}
+
+                {%- if show_arrow -%}
+                  {%- render 'nr-icon', name: 'chevron', small: true, stroke: 1.1 -%}
+                {%- endif -%}
+              </a>
+
+              {%- if has_sub -%}
+                <div class="nr-nav__dropdown">
+                  {%- for link in submenu.links -%}
+                    <a href="{{ link.url }}">
+                      {{- link.title | escape -}}
+                    </a>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+
+            </div>
+
+          {%- endfor -%}
+        </nav>
+
+
+        {%- comment -%}
+          ------------------------------------------------------------
+          4. DUGME + IKONICE
+          ------------------------------------------------------------
+        {%- endcomment -%}
+
+        <div class="nr-header__actions">
+
+          {%- if section.settings.cta_label != blank -%}
+            <a href="{{ cta_link }}" class="nr-btn nr-header__cta">
+              {{- section.settings.cta_label | escape -}}
+            </a>
+          {%- endif -%}
+
+          <div class="nr-header__icons">
+
+            {%- comment -%} Pretraga {%- endcomment -%}
+            <button
+              type="button"
+              class="nr-header__icon nr-header__icon--search"
+              aria-controls="NrSearch"
+              aria-expanded="{{ search_expanded }}"
+              data-nr-search-toggle
+            >
+              {%- render 'nr-icon', name: 'search', stroke: 1.2 -%}
+              <span class="visually-hidden">{{ 'general.search.search' | t }}</span>
+            </button>
+
+            {%- comment -%} Nalog {%- endcomment -%}
+            <a
+              href="{{ routes.account_url }}"
+              class="nr-header__icon nr-header__icon--user"
+            >
+              {%- render 'nr-icon', name: 'user', stroke: 1.3 -%}
+              <span class="visually-hidden">{{ 'customer.account_fallback' | t }}</span>
+            </a>
+
+            {%- comment -%} Korpa (id mora ostati cart-icon-bubble zbog Dawn-a) {%- endcomment -%}
+            <a
+              href="{{ routes.cart_url }}"
+              class="nr-header__icon nr-header__icon--cart"
+              id="cart-icon-bubble"
+            >
+              {%- render 'nr-cart-icon' -%}
+            </a>
+
+          </div>
+
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+
+
+  {%- comment -%}
+    ------------------------------------------------------------
+    5. TRAKA ZA PRETRAGU
+    ------------------------------------------------------------
+  {%- endcomment -%}
+
+  <div
+    class="nr-search"
+    id="NrSearch"
+    {% unless section.settings.search_open %}hidden{% endunless %}
+  >
+    <div class="nr-container">
+      <div class="nr-search__inner">
+
+        <form
+          action="{{ routes.search_url }}"
+          method="get"
+          role="search"
+          class="nr-search__form"
+        >
+          <label class="visually-hidden" for="NrSearchInput">
+            {{- 'general.search.search' | t -}}
+          </label>
+
+          <input
+            class="nr-search__field"
+            id="NrSearchInput"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ section.settings.search_placeholder | escape }}"
+            autocomplete="off"
+          >
+
+          <input type="hidden" name="options[prefix]" value="last">
+
+          <button
+            type="submit"
+            class="nr-search__submit"
+            aria-label="{{ 'general.search.search' | t }}"
+          >
+            {%- render 'nr-icon', name: 'search', small: true, stroke: 1.3 -%}
+          </button>
+        </form>
+
+        <button
+          type="button"
+          class="nr-search__close"
+          aria-label="{{ 'general.accessibility.close' | t }}"
+          data-nr-search-close
+        >
+          {%- render 'nr-icon', name: 'close', stroke: 1.3 -%}
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+
+  {%- comment -%}
+    ------------------------------------------------------------
+    6. MOBILNI MENI
+    ------------------------------------------------------------
+  {%- endcomment -%}
+
+  <nav class="nr-mnav" id="NrMobileNav" aria-label="Meni">
+
+    {%- for block in section.blocks -%}
+
+      <a href="{{ block.settings.link | default: '#' }}">
+        {{- block.settings.label | escape -}}
+      </a>
+
+      {%- if block.settings.submenu != blank -%}
+        {%- for link in block.settings.submenu.links -%}
+          <a href="{{ link.url }}" class="nr-mnav__sub">
+            {{- link.title | escape -}}
+          </a>
+        {%- endfor -%}
+      {%- endif -%}
+
+    {%- endfor -%}
+
+    {%- if section.settings.cta_label != blank -%}
+      <a href="{{ cta_link }}">
+        <strong>{{ section.settings.cta_label | escape }}</strong>
+      </a>
+    {%- endif -%}
+
+  </nav>
+
+</header>
+
+
+{%- comment -%} Dawn-ovo obaveštenje "Dodato u korpu" {%- endcomment -%}
+{%- if settings.cart_type == 'notification' -%}
+  {%- render 'cart-notification', color_scheme: 'scheme-1', desktop_menu_type: 'dropdown' -%}
+{%- endif -%}
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  7. SKRIPTA
+  Otvara/zatvara pretragu (lupa i X) i mobilni meni.
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+<script>
+  (function () {
+    var header = document.getElementById('NrHeader');
+
+    if (!header) {
+      return;
+    }
+
+    /* ---------- Pretraga ---------- */
+    var searchPanel = document.getElementById('NrSearch');
+    var searchToggle = header.querySelector('[data-nr-search-toggle]');
+    var searchClose = header.querySelector('[data-nr-search-close]');
+    var searchInput = document.getElementById('NrSearchInput');
+
+    function setSearch(open) {
+      searchPanel.hidden = !open;
+      searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+      if (open && searchInput) {
+        searchInput.focus();
+      }
+    }
+
+    searchToggle.addEventListener('click', function () {
+      setSearch(searchPanel.hidden);
+    });
+
+    searchClose.addEventListener('click', function () {
+      setSearch(false);
+      searchToggle.focus();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !searchPanel.hidden) {
+        setSearch(false);
+      }
+    });
+
+    /* ---------- Mobilni meni ---------- */
+    var menuButton = header.querySelector('[data-nr-menu-toggle]');
+    var mobileNav = document.getElementById('NrMobileNav');
+
+    menuButton.addEventListener('click', function () {
+      var open = !mobileNav.classList.contains('is-open');
+
+      mobileNav.classList.toggle('is-open', open);
+      menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+</script>
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  8. SCHEMA
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "NR header",
+  "class": "nr-section-header",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo slika",
+      "info": "Ako je prazno, prikazuje se tekstualni logo."
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Širina logo slike",
+      "min": 80,
+      "max": 280,
+      "step": 2,
+      "unit": "px",
+      "default": 164
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Tekstualni logo",
+      "default": "nude&rude"
+    },
+    {
+      "type": "header",
+      "content": "Dugme"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Tekst dugmeta",
+      "default": "Svi proizvodi"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Link dugmeta"
+    },
+    {
+      "type": "header",
+      "content": "Pretraga"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Tekst u polju za pretragu",
+      "default": "Pretraži"
+    },
+    {
+      "type": "checkbox",
+      "id": "search_open",
+      "label": "Pretraga otvorena pri učitavanju",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "nav_item",
+      "name": "Stavka menija",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Naziv",
+          "default": "Shop"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "link_list",
+          "id": "submenu",
+          "label": "Padajući meni (opciono)"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow",
+          "label": "Prikaži strelicu",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "NR header",
+      "blocks": [
+        {
+          "type": "nav_item",
+          "settings": {
+            "label": "Shop",
+            "show_arrow": true
+          }
+        },
+        {
+          "type": "nav_item",
+          "settings": {
+            "label": "Nude & Shy"
+          }
+        },
+        {
+          "type": "nav_item",
+          "settings": {
+            "label": "Bestselleri"
+          }
+        },
+        {
+          "type": "nav_item",
+          "settings": {
+            "label": "O nama",
+            "show_arrow": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

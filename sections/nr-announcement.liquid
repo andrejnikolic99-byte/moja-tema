@@ -1,0 +1,337 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – GORNJA TRAKA (announcement bar)
+  ============================================================
+  Delovi:
+    1. Poruke (blokovi) – traka koja se kreće
+    2. Izbor države sa zastavom (desno)
+    3. Schema – podešavanja u theme editoru
+  ============================================================
+{%- endcomment -%}
+
+{{ 'nr-theme.css' | asset_url | stylesheet_tag }}
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  1. PORUKE
+  Jedan krug poruka se pravi jednom (capture),
+  a zatim ponavlja da traka bude bez praznina.
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{%- capture nr_items -%}
+  {%- for block in section.blocks -%}
+
+    <span class="nr-ann__item" {{ block.shopify_attributes }}>
+
+      {%- if block.settings.icon != 'none' -%}
+        {%- render 'nr-icon', name: block.settings.icon, stroke: 1.2 -%}
+      {%- endif -%}
+
+      {%- if block.settings.link != blank -%}
+        <a href="{{ block.settings.link }}">
+          {{- block.settings.text | escape -}}
+        </a>
+      {%- else -%}
+        <span>
+          {{- block.settings.text | escape -}}
+        </span>
+      {%- endif -%}
+
+    </span>
+
+    <span class="nr-ann__sep" aria-hidden="true"></span>
+
+  {%- endfor -%}
+{%- endcapture -%}
+
+
+{%- liquid
+  assign marquee_class = 'nr-marquee nr-marquee--' | append: section.settings.direction
+
+  if section.settings.pause_on_hover
+    assign marquee_class = marquee_class | append: ' nr-marquee--pause'
+  endif
+-%}
+
+
+<div
+  class="nr nr-ann"
+  style="
+    --nr-ann-bg: {{ section.settings.bg }};
+    --nr-ann-color: {{ section.settings.color }};
+    --nr-ann-sep: {{ section.settings.sep_color }};
+  "
+>
+
+  {%- comment -%} ---------- Traka koja se kreće ---------- {%- endcomment -%}
+  <div
+    class="{{ marquee_class }}"
+    style="--nr-speed: {{ section.settings.speed }}s;"
+  >
+    {%- if section.blocks.size > 0 -%}
+      <div class="nr-marquee__track">
+
+        <div class="nr-marquee__group">
+          {%- for i in (1..section.settings.repeat) -%}
+            {{ nr_items }}
+          {%- endfor -%}
+        </div>
+
+        <div class="nr-marquee__group" aria-hidden="true">
+          {%- for i in (1..section.settings.repeat) -%}
+            {{ nr_items }}
+          {%- endfor -%}
+        </div>
+
+      </div>
+    {%- endif -%}
+  </div>
+
+
+  {%- comment -%}
+    ------------------------------------------------------------
+    2. IZBOR DRŽAVE
+    ------------------------------------------------------------
+  {%- endcomment -%}
+
+  {%- if section.settings.show_locale -%}
+
+    {%- liquid
+      assign show_list = false
+
+      if localization.available_countries.size > 1
+        assign show_list = true
+      endif
+
+      assign locale_label = section.settings.locale_label
+
+      if locale_label == blank
+        assign locale_label = localization.country.iso_code
+      endif
+    -%}
+
+    {%- capture nr_flag -%}
+      <span class="nr-ann__flag" aria-hidden="true">
+        {%- if section.settings.flag != blank -%}
+          {{
+            section.settings.flag
+            | image_url: width: 48
+            | image_tag: width: 24, height: 24, loading: 'lazy', alt: ''
+          }}
+        {%- else -%}
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <clipPath id="nrFlagClip">
+              <circle cx="12" cy="12" r="12"/>
+            </clipPath>
+            <g clip-path="url(#nrFlagClip)">
+              <rect y="0" width="24" height="8" fill="#c6363c"/>
+              <rect y="8" width="24" height="8" fill="#0c4076"/>
+              <rect y="16" width="24" height="8" fill="#ffffff"/>
+            </g>
+          </svg>
+        {%- endif -%}
+      </span>
+    {%- endcapture -%}
+
+    {%- capture nr_locale_btn -%}
+      {{ nr_flag }}
+      <span>{{ locale_label }}</span>
+      {%- render 'nr-icon', name: 'chevron', stroke: 1 -%}
+    {%- endcapture -%}
+
+    <div class="nr-ann__locale">
+
+      {%- if show_list -%}
+
+        {%- form 'localization', id: 'NrAnnLocalization' -%}
+          <details>
+
+            <summary class="nr-ann__locale-btn">
+              {{ nr_locale_btn }}
+            </summary>
+
+            <div class="nr-ann__locale-list">
+              {%- for country in localization.available_countries -%}
+                <button
+                  type="submit"
+                  name="country_code"
+                  value="{{ country.iso_code }}"
+                >
+                  {{ country.name }} ({{ country.currency.iso_code }})
+                </button>
+              {%- endfor -%}
+            </div>
+
+          </details>
+        {%- endform -%}
+
+      {%- else -%}
+
+        <div class="nr-ann__locale-btn">
+          {{ nr_locale_btn }}
+        </div>
+
+      {%- endif -%}
+
+    </div>
+
+  {%- endif -%}
+
+</div>
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  3. SCHEMA
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "NR traka (gore)",
+  "class": "nr-section-announcement",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Pozadina",
+      "default": "#ece9e4"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Boja teksta",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "sep_color",
+      "label": "Boja razdelnika",
+      "default": "#d2cbc1"
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Smer kretanja",
+      "options": [
+        { "value": "right", "label": "Udesno" },
+        { "value": "left", "label": "Ulevo" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Trajanje jednog kruga",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "repeat",
+      "label": "Broj ponavljanja poruka",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Zaustavi na hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Država / jezik"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_locale",
+      "label": "Prikaži izbor države",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "locale_label",
+      "label": "Oznaka",
+      "default": "SRB"
+    },
+    {
+      "type": "image_picker",
+      "id": "flag",
+      "label": "Zastava (opciono)",
+      "info": "Ako je prazno, prikazuje se srpska trobojka."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Poruka",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tekst",
+          "default": "Besplatna dostava za porudžbine preko 4.000 RSD"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ikonica",
+          "options": [
+            { "value": "none", "label": "Bez ikonice" },
+            { "value": "box", "label": "Paket" },
+            { "value": "truck", "label": "Kamion" },
+            { "value": "hand", "label": "Plaćanje (ruka)" },
+            { "value": "leaf", "label": "Listići" },
+            { "value": "rabbit", "label": "Zeka (cruelty-free)" }
+          ],
+          "default": "box"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (opciono)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "NR traka (gore)",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "text": "Besplatna dostava za porudžbine preko 4.000 RSD",
+            "icon": "box"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "Isporuka za 24–48h",
+            "icon": "truck"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "Plaćanje pouzećem dostupno",
+            "icon": "hand"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

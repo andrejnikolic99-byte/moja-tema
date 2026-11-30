@@ -1,0 +1,203 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – CRNA TRAKA (ispod hero-a)
+  ============================================================
+  Delovi:
+    1. Poruke (blokovi) – traka koja se kreće
+    2. Schema – podešavanja u theme editoru
+  ============================================================
+{%- endcomment -%}
+
+{{ 'nr-theme.css' | asset_url | stylesheet_tag }}
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  1. PORUKE
+  Jedan krug poruka se pravi jednom (capture),
+  a zatim ponavlja da traka bude bez praznina.
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{%- capture nr_items -%}
+  {%- for block in section.blocks -%}
+
+    <span class="nr-strip__item" {{ block.shopify_attributes }}>
+
+      {%- if block.settings.icon != 'none' -%}
+        {%- render 'nr-icon', name: block.settings.icon, small: true, stroke: 1 -%}
+      {%- endif -%}
+
+      <span>{{ block.settings.text | escape }}</span>
+
+    </span>
+
+  {%- endfor -%}
+{%- endcapture -%}
+
+
+{%- liquid
+  assign marquee_class = 'nr-marquee nr-marquee--' | append: section.settings.direction
+
+  if section.settings.pause_on_hover
+    assign marquee_class = marquee_class | append: ' nr-marquee--pause'
+  endif
+-%}
+
+
+<div
+  class="nr nr-strip"
+  style="
+    --nr-strip-bg: {{ section.settings.bg }};
+    --nr-strip-color: {{ section.settings.color }};
+  "
+>
+  <div
+    class="{{ marquee_class }}"
+    style="--nr-speed: {{ section.settings.speed }}s;"
+  >
+    {%- if section.blocks.size > 0 -%}
+      <div class="nr-marquee__track">
+
+        <div class="nr-marquee__group">
+          {%- for i in (1..section.settings.repeat) -%}
+            {{ nr_items }}
+          {%- endfor -%}
+        </div>
+
+        <div class="nr-marquee__group" aria-hidden="true">
+          {%- for i in (1..section.settings.repeat) -%}
+            {{ nr_items }}
+          {%- endfor -%}
+        </div>
+
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  2. SCHEMA
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "NR traka (crna)",
+  "class": "nr-section-strip",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Pozadina",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Boja teksta",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Smer kretanja",
+      "options": [
+        { "value": "left", "label": "Ulevo" },
+        { "value": "right", "label": "Udesno" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Trajanje jednog kruga",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "repeat",
+      "label": "Broj ponavljanja poruka",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Zaustavi na hover",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Poruka",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tekst",
+          "default": "Prirodni sastojci"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ikonica",
+          "options": [
+            { "value": "none", "label": "Bez ikonice" },
+            { "value": "box", "label": "Paket" },
+            { "value": "truck", "label": "Kamion" },
+            { "value": "hand", "label": "Plaćanje (ruka)" },
+            { "value": "leaf", "label": "Listići" },
+            { "value": "rabbit", "label": "Zeka (cruelty-free)" }
+          ],
+          "default": "leaf"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "NR traka (crna)",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "text": "Besplatna dostava za porudžbine preko 4.000 RSD",
+            "icon": "box"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "Plaćanje pouzećem",
+            "icon": "hand"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "Prirodni sastojci",
+            "icon": "leaf"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "Cruelty-free",
+            "icon": "rabbit"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

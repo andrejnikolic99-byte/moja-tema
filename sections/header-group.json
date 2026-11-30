@@ -2,53 +2,99 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
-    "announcement-bar": {
-      "type": "announcement-bar",
-      "settings": {
-        "color_scheme": "scheme-1",
-        "show_line_separator": true,
-        "show_social": false,
-        "auto_rotate": false,
-        "change_slides_speed": 5,
-        "enable_country_selector": false,
-        "enable_language_selector": false
-      },
+    "nr_announcement": {
+      "type": "nr-announcement",
       "blocks": {
-        "announcement-bar-0": {
-          "type": "announcement",
+        "ann_1": {
+          "type": "item",
           "settings": {
-            "text": "Welcome to our store",
-            "text_alignment": "center",
-            "color_scheme": "scheme-1",
-            "link": ""
+            "text": "Besplatna dostava za porudžbine preko 4.000 RSD",
+            "icon": "box"
+          }
+        },
+        "ann_2": {
+          "type": "item",
+          "settings": {
+            "text": "Isporuka za 24–48h",
+            "icon": "truck"
+          }
+        },
+        "ann_3": {
+          "type": "item",
+          "settings": {
+            "text": "Plaćanje pouzećem dostupno",
+            "icon": "hand"
           }
         }
       },
       "block_order": [
-        "announcement-bar-0"
-      ]
-    },
-    "header": {
-      "type": "header",
+        "ann_1",
+        "ann_2",
+        "ann_3"
+      ],
       "settings": {
-        "color_scheme": "scheme-1",
-        "menu_color_scheme": "scheme-1",
-        "logo_position": "middle-left",
-        "menu": "main-menu",
-        "menu_type_desktop": "dropdown",
-        "sticky_header_type": "on-scroll-up",
-        "show_line_separator": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true,
-        "mobile_logo_position": "center",
-        "margin_bottom": 0,
-        "padding_top": 20,
-        "padding_bottom": 20
+        "bg": "#ece9e4",
+        "color": "#000000",
+        "sep_color": "#d2cbc1",
+        "direction": "right",
+        "speed": 45,
+        "repeat": 3,
+        "pause_on_hover": true,
+        "show_locale": true,
+        "locale_label": "SRB"
+      }
+    },
+    "nr_header": {
+      "type": "nr-header",
+      "blocks": {
+        "nav_shop": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Shop",
+            "link": "shopify://collections/all",
+            "show_arrow": true
+          }
+        },
+        "nav_shy": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Nude & Shy",
+            "show_arrow": false
+          }
+        },
+        "nav_best": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Bestselleri",
+            "show_arrow": false
+          }
+        },
+        "nav_about": {
+          "type": "nav_item",
+          "settings": {
+            "label": "O nama",
+            "show_arrow": true
+          }
+        }
+      },
+      "block_order": [
+        "nav_shop",
+        "nav_shy",
+        "nav_best",
+        "nav_about"
+      ],
+      "settings": {
+        "logo_width": 164,
+        "logo_text": "nude&rude",
+        "cta_label": "Svi proizvodi",
+        "cta_link": "shopify://collections/all",
+        "search_placeholder": "Pretraži",
+        "search_open": true
       }
     }
   },
   "order": [
-    "announcement-bar",
-    "header"
+    "nr_announcement",
+    "nr_header"
   ]
 }

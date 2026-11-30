@@ -1,0 +1,831 @@
+/* ============================================================
+   nude&rude – STILOVI
+   ============================================================
+   Sadržaj:
+     1. Osnova (boje, fontovi, reset)
+     2. Kontejner
+     3. Traka koja se kreće (marquee)
+     4. Gornja traka (announcement)
+     5. Header
+     6. Korpa sa brojem
+     7. Traka za pretragu
+     8. Mobilni meni
+     9. Hero
+    10. Crna traka
+    11. Tablet i mobilni
+
+   Sve mere su u px namerno: Dawn menja veličinu rem jedinice.
+   ============================================================ */
+
+
+/* ============================================================
+   1. OSNOVA
+   ============================================================ */
+
+.nr {
+  --nr-serif: 'Bodoni Moda', 'Bodoni 72', Didot, 'Times New Roman', serif;
+  --nr-sans: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+
+  --nr-ink: #000000;
+  --nr-muted: #757575;
+  --nr-line: #e0dbd2;
+  --nr-sep: #d2cbc1;
+  --nr-cream: #ece9e4;
+  --nr-accent: #f4ac7d;
+
+  --nr-container: 1440px;
+  --nr-gutter: 48px;
+
+  font-family: var(--nr-sans);
+  color: var(--nr-ink);
+  letter-spacing: 0;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nr *,
+.nr *::before,
+.nr *::after {
+  box-sizing: border-box;
+}
+
+.nr a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nr p,
+.nr h1,
+.nr h2,
+.nr ul {
+  margin: 0;
+  padding: 0;
+}
+
+.nr ul {
+  list-style: none;
+}
+
+.nr button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.nr .nr-icon {
+  display: block;
+  flex: none;
+}
+
+
+/* ============================================================
+   2. KONTEJNER
+   ============================================================ */
+
+.nr-container {
+  max-width: var(--nr-container);
+  margin: 0 auto;
+}
+
+.nr-container--pad {
+  padding-left: var(--nr-gutter);
+  padding-right: var(--nr-gutter);
+}
+
+
+/* ============================================================
+   3. TRAKA KOJA SE KREĆE (marquee)
+   ============================================================ */
+
+.nr-marquee {
+  position: relative;
+  overflow: hidden;
+}
+
+.nr-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: nr-marquee-left var(--nr-speed, 40s) linear infinite;
+  will-change: transform;
+}
+
+.nr-marquee--right .nr-marquee__track {
+  animation-name: nr-marquee-right;
+}
+
+.nr-marquee--pause:hover .nr-marquee__track {
+  animation-play-state: paused;
+}
+
+.nr-marquee__group {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+@keyframes nr-marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes nr-marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-marquee__track {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   4. GORNJA TRAKA (announcement)
+   ============================================================ */
+
+.nr-ann {
+  display: flex;
+  align-items: stretch;
+  height: 37px;
+  background: var(--nr-ann-bg, var(--nr-cream));
+  color: var(--nr-ann-color, var(--nr-ink));
+}
+
+.nr-ann .nr-marquee {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Jedna poruka (ikonica + tekst) */
+.nr-ann__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+/* Uspravna crtica između poruka */
+.nr-ann__sep {
+  display: block;
+  flex: none;
+  width: 2px;
+  height: 16px;
+  margin: 0 31px;
+  background: var(--nr-ann-sep, var(--nr-sep));
+}
+
+/* Izbor države (desno) */
+.nr-ann__locale {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 25px 0 22px;
+  background: var(--nr-ann-bg, var(--nr-cream));
+}
+
+.nr-ann__locale::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: var(--nr-ann-sep, var(--nr-sep));
+}
+
+.nr-ann__locale-btn {
+  display: flex;
+  align-items: center;
+  height: 37px;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.nr-ann__flag {
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.nr-ann__locale-btn .nr-icon--chevron {
+  margin-left: 9px;
+}
+
+.nr-ann__locale details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.nr-ann__locale details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Padajuća lista država */
+.nr-ann__locale-list {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  z-index: 30;
+  min-width: 160px;
+  padding: 8px 0;
+  border: 1px solid var(--nr-line);
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.nr-ann__locale-list button {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.nr-ann__locale-list button:hover {
+  background: var(--nr-cream);
+}
+
+
+/* ============================================================
+   5. HEADER
+   ============================================================ */
+
+.nr-header {
+  position: relative;
+  z-index: 20;
+  background: #ffffff;
+}
+
+.nr-header__bar {
+  border-bottom: 1px solid var(--nr-line);
+}
+
+.nr-header__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 66px;
+}
+
+/* ---------- Logo ---------- */
+.nr-header__logo {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--nr-serif);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.3px;
+  font-optical-sizing: auto;
+}
+
+.nr-header__logo img {
+  display: block;
+  height: auto;
+}
+
+/* ---------- Glavni meni ---------- */
+.nr-nav {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.nr-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.nr-nav__link {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.nr-nav__link .nr-icon--chevron {
+  margin-left: 6px;
+  margin-top: 1px;
+}
+
+.nr-nav__link:hover {
+  opacity: 0.6;
+}
+
+/* Padajući meni */
+.nr-nav__dropdown {
+  position: absolute;
+  top: 100%;
+  left: -20px;
+  min-width: 220px;
+  padding: 14px 0;
+  border: 1px solid var(--nr-line);
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+.nr-nav__item:hover .nr-nav__dropdown,
+.nr-nav__item:focus-within .nr-nav__dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.nr-nav__dropdown a {
+  display: block;
+  padding: 9px 20px;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.nr-nav__dropdown a:hover {
+  background: var(--nr-cream);
+}
+
+/* ---------- Dugmad ---------- */
+.nr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nr-ink);
+  color: #ffffff !important;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transition: background 0.2s;
+}
+
+.nr-btn:hover {
+  background: #333333;
+}
+
+/* ---------- Desna strana: dugme + ikonice ---------- */
+.nr-header__actions {
+  display: flex;
+  align-items: center;
+}
+
+.nr-header__cta {
+  height: 40px;
+  min-width: 161px;
+  margin-right: 24px;
+  padding: 0 25px;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.nr-header__icons {
+  display: flex;
+  align-items: center;
+}
+
+.nr-header__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nr-header__icon:hover {
+  opacity: 0.6;
+}
+
+/* Razmaci između ikonica (izmereno iz dizajna) */
+.nr-header__icon--user {
+  margin-left: 28px;
+}
+
+.nr-header__icon--cart {
+  margin-left: 25px;
+  margin-right: 7px;
+  transform: translateY(-3px);
+}
+
+/* Hamburger se vidi samo na mobilnom */
+.nr-header__menu-btn {
+  display: none;
+  margin-right: 16px;
+}
+
+
+/* ============================================================
+   6. KORPA SA BROJEM
+   ============================================================ */
+
+.nr-cart {
+  position: relative;
+  display: block;
+}
+
+.nr-cart__count {
+  position: absolute;
+  top: -4px;
+  left: 9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--nr-accent);
+  color: var(--nr-ink);
+  text-align: center;
+  font-size: 10px;
+  line-height: 17px;
+}
+
+
+/* ============================================================
+   7. TRAKA ZA PRETRAGU
+   ============================================================ */
+
+.nr-search {
+  border-bottom: 1px solid var(--nr-line);
+  background: #ffffff;
+}
+
+.nr-search[hidden] {
+  display: none;
+}
+
+.nr-search__inner {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  padding: 12px 12px 12px 0;
+}
+
+.nr-search__form {
+  position: relative;
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.nr-search__field {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin: 0;
+  padding: 0 20px 0 57px;
+  border: 1px solid var(--nr-line);
+  border-radius: 0;
+  background: #ffffff;
+  font-family: var(--nr-sans);
+  font-size: 15px;
+  letter-spacing: 0.2px;
+  color: var(--nr-ink);
+  outline: none;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.nr-search__field::placeholder {
+  color: var(--nr-muted);
+  opacity: 1;
+}
+
+.nr-search__field:focus {
+  border-color: #b9b2a6;
+}
+
+/* Lupa u polju */
+.nr-search__submit {
+  position: absolute;
+  top: 50%;
+  left: 27px;
+  transform: translateY(-50%);
+  color: #272727;
+}
+
+/* X desno */
+.nr-search__close {
+  color: #0a0a0a;
+}
+
+
+/* ============================================================
+   8. MOBILNI MENI
+   ============================================================ */
+
+.nr-mnav {
+  display: none;
+  border-bottom: 1px solid var(--nr-line);
+  background: #ffffff;
+}
+
+.nr-mnav.is-open {
+  display: block;
+}
+
+.nr-mnav a {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid var(--nr-line);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.nr-mnav a.nr-mnav__sub {
+  padding-left: 36px;
+  color: var(--nr-muted);
+}
+
+
+/* ============================================================
+   9. HERO
+   ============================================================ */
+
+.nr-hero {
+  background: var(--nr-hero-bg, var(--nr-cream));
+}
+
+.nr-hero__inner {
+  position: relative;
+  min-height: 518px;
+}
+
+.nr-hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: calc(560px + var(--nr-gutter));
+  padding: 65px 0 66px var(--nr-gutter);
+}
+
+/* ---------- Zvezdice ---------- */
+.nr-hero__rating {
+  display: flex;
+  align-items: center;
+  height: 16px;
+}
+
+.nr-hero__stars {
+  display: flex;
+  gap: 4px;
+  color: var(--nr-accent);
+}
+
+.nr-hero__rating-text {
+  margin-left: 15px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ---------- Naslov ---------- */
+.nr-hero__title {
+  margin-top: 21px !important;
+  font-family: var(--nr-serif);
+  font-size: 62px;
+  font-weight: 400;
+  line-height: 60px;
+  letter-spacing: 0;
+  color: var(--nr-ink);
+  font-optical-sizing: auto;
+  word-break: normal;
+}
+
+/* ---------- Tekst ---------- */
+.nr-hero__text {
+  max-width: 560px;
+  margin-top: 25px !important;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--nr-muted);
+}
+
+/* ---------- Prednosti sa kvačicama ---------- */
+.nr-hero__features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 27px !important;
+}
+
+.nr-hero__feature {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+/* ---------- Dugme ---------- */
+.nr-hero__cta {
+  display: flex;
+  width: max-content;
+  min-width: 243px;
+  height: 52px;
+  margin-top: 45px;
+  padding: 0 34px;
+  font-size: 15px;
+  letter-spacing: 0.6px;
+}
+
+/* ---------- Garancije ispod dugmeta ---------- */
+.nr-hero__trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 12px !important;
+}
+
+.nr-hero__trust-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ---------- Slika ---------- */
+.nr-hero__media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 46.05%;
+}
+
+.nr-hero__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+
+/* ============================================================
+   10. CRNA TRAKA
+   ============================================================ */
+
+.nr-strip {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  background: var(--nr-strip-bg, #000000);
+  color: var(--nr-strip-color, #ffffff);
+}
+
+.nr-strip .nr-marquee {
+  width: 100%;
+}
+
+.nr-strip__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 49px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+}
+
+
+/* ============================================================
+   11. TABLET I MOBILNI
+   ============================================================ */
+
+/* ---------- Manji laptop ---------- */
+@media (max-width: 1199px) {
+  .nr-header__cta {
+    display: none;
+  }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 989px) {
+  .nr {
+    --nr-gutter: 20px;
+  }
+
+  /* Header */
+  .nr-nav {
+    display: none;
+  }
+
+  .nr-header__menu-btn {
+    display: flex;
+  }
+
+  .nr-header__brand {
+    display: flex;
+    align-items: center;
+  }
+
+  .nr-header__inner {
+    height: 60px;
+  }
+
+  .nr-header__logo {
+    font-size: 28px;
+  }
+
+  .nr-ann__locale {
+    padding: 0 16px 0 14px;
+  }
+
+  /* Hero */
+  .nr-hero__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .nr-hero__content {
+    max-width: none;
+    padding: 40px var(--nr-gutter) 32px;
+  }
+
+  .nr-hero__title {
+    margin-top: 16px !important;
+    font-size: 44px;
+    line-height: 44px;
+  }
+
+  .nr-hero__text {
+    margin-top: 18px !important;
+    font-size: 15px;
+  }
+
+  .nr-hero__features {
+    margin-top: 20px !important;
+  }
+
+  .nr-hero__cta {
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  .nr-hero__media {
+    position: relative;
+    width: 100%;
+    height: 420px;
+  }
+
+  .nr-hero__media img {
+    object-fit: contain;
+  }
+}
+
+/* ---------- Mobilni ---------- */
+@media (max-width: 480px) {
+  .nr-hero__title {
+    font-size: 38px;
+    line-height: 40px;
+  }
+
+  .nr-hero__features {
+    flex-direction: column;
+  }
+
+  .nr-ann__item {
+    font-size: 12px;
+  }
+}

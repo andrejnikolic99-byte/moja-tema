@@ -1,0 +1,287 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – HERO (prvi ekran početne strane)
+  ============================================================
+  Delovi:
+    1. Zvezdice + broj korisnica
+    2. Naslov
+    3. Tekst
+    4. Prednosti sa kvačicama (blokovi "feature")
+    5. Dugme
+    6. Garancije ispod dugmeta (blokovi "trust")
+    7. Slika (desno)
+    8. Schema – podešavanja u theme editoru
+  ============================================================
+{%- endcomment -%}
+
+{{ 'nr-theme.css' | asset_url | stylesheet_tag }}
+
+
+{%- liquid
+  assign features = section.blocks | where: 'type', 'feature'
+  assign trust = section.blocks | where: 'type', 'trust'
+  assign button_link = section.settings.button_link | default: routes.all_products_collection_url
+-%}
+
+
+<section
+  class="nr nr-hero"
+  style="--nr-hero-bg: {{ section.settings.bg }};"
+>
+  <div class="nr-container nr-hero__inner">
+
+    <div class="nr-hero__content">
+
+
+      {%- comment -%} ---------- 1. Zvezdice ---------- {%- endcomment -%}
+      {%- if section.settings.show_rating -%}
+        <div class="nr-hero__rating">
+
+          <span class="nr-hero__stars" aria-hidden="true">
+            {%- for i in (1..5) -%}
+              {%- render 'nr-icon', name: 'star' -%}
+            {%- endfor -%}
+          </span>
+
+          {%- if section.settings.rating_text != blank -%}
+            <span class="nr-hero__rating-text">
+              {{- section.settings.rating_text | escape -}}
+            </span>
+          {%- endif -%}
+
+        </div>
+      {%- endif -%}
+
+
+      {%- comment -%} ---------- 2. Naslov ---------- {%- endcomment -%}
+      {%- if section.settings.heading != blank -%}
+        <h1 class="nr-hero__title">
+          {{- section.settings.heading | escape | newline_to_br -}}
+        </h1>
+      {%- endif -%}
+
+
+      {%- comment -%} ---------- 3. Tekst ---------- {%- endcomment -%}
+      {%- if section.settings.text != blank -%}
+        <p class="nr-hero__text">
+          {{- section.settings.text | escape -}}
+        </p>
+      {%- endif -%}
+
+
+      {%- comment -%} ---------- 4. Prednosti ---------- {%- endcomment -%}
+      {%- if features.size > 0 -%}
+        <ul class="nr-hero__features">
+          {%- for block in features -%}
+            <li class="nr-hero__feature" {{ block.shopify_attributes }}>
+              {%- render 'nr-icon', name: 'check' -%}
+              <span>{{ block.settings.text | escape }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+
+      {%- comment -%} ---------- 5. Dugme ---------- {%- endcomment -%}
+      {%- if section.settings.button_label != blank -%}
+        <a href="{{ button_link }}" class="nr-btn nr-hero__cta">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+
+
+      {%- comment -%} ---------- 6. Garancije ---------- {%- endcomment -%}
+      {%- if trust.size > 0 -%}
+        <ul class="nr-hero__trust">
+          {%- for block in trust -%}
+            <li class="nr-hero__trust-item" {{ block.shopify_attributes }}>
+              {%- render 'nr-icon', name: block.settings.icon, width: 15, stroke: 1.1 -%}
+              <span>{{ block.settings.text | escape }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+
+    </div>
+
+
+    {%- comment -%} ---------- 7. Slika ---------- {%- endcomment -%}
+    <div class="nr-hero__media">
+      {%- if section.settings.image != blank -%}
+
+        {{
+          section.settings.image
+          | image_url: width: 1400
+          | image_tag:
+            widths: '480, 700, 1000, 1400',
+            sizes: '(min-width: 990px) 663px, 100vw',
+            alt: section.settings.image.alt,
+            loading: 'eager',
+            fetchpriority: 'high'
+        }}
+
+      {%- else -%}
+
+        {%- comment -%} Privremena slika dok ne ubaciš originalnu {%- endcomment -%}
+        <img
+          src="{{ 'nr-hero-model.jpg' | asset_url }}"
+          width="663"
+          height="518"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+        >
+
+      {%- endif -%}
+    </div>
+
+  </div>
+</section>
+
+
+{%- comment -%}
+  ------------------------------------------------------------
+  8. SCHEMA
+  ------------------------------------------------------------
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "NR hero",
+  "class": "nr-section-hero",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Pozadina",
+      "default": "#ece9e4"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Slika",
+      "info": "Preporuka: JPG 1326 x 1036 px, pozadina iste boje kao sekcija."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Prikaži zvezdice",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Tekst pored zvezdica",
+      "default": "10 000+ zadovoljnih korisnica"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Naslov",
+      "info": "Novi red u polju = novi red u naslovu.",
+      "default": "Pokaži svoju\ntamnu stranu."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Tekst",
+      "default": "Ravnomerna, prirodna preplanulost za par sati – bez narandžastih tonova, bez mrlja, bez sunca. Sastojci koje tvoja koža voli."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Tekst dugmeta",
+      "default": "Otkrij bestsellere"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Link dugmeta"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Prednost (kvačica)",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tekst",
+          "default": "Rezultat za nekoliko sati"
+        }
+      ]
+    },
+    {
+      "type": "trust",
+      "name": "Garancija (ispod dugmeta)",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tekst",
+          "default": "Brza dostava"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ikonica",
+          "options": [
+            { "value": "truck", "label": "Kamion" },
+            { "value": "hand", "label": "Plaćanje (ruka)" },
+            { "value": "box", "label": "Paket" },
+            { "value": "leaf", "label": "Listići" },
+            { "value": "rabbit", "label": "Zeka" }
+          ],
+          "default": "truck"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "NR hero",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "text": "Rezultat za nekoliko sati"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "text": "Prirodan glow"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "text": "Za lice i telo"
+          }
+        },
+        {
+          "type": "trust",
+          "settings": {
+            "text": "Brza dostava",
+            "icon": "truck"
+          }
+        },
+        {
+          "type": "trust",
+          "settings": {
+            "text": "Sigurno plaćanje",
+            "icon": "hand"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
