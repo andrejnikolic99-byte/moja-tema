@@ -8,6 +8,7 @@
      3. Ocena, zapremina, naziv, podnaslov, opis
      4. Prednosti (blokovi "feature")
      5. Izbor nijanse + količina + dugme "Dodaj u korpu"
+        (boje tačkica: blokovi "swatch_color")
      6. Informativna traka (blokovi "info")
      7. Akordeoni: Sastojci, Kako se koristi... (blokovi "accordion")
      8. "Kupi više, plati manje" (paket proizvoda)
@@ -56,6 +57,7 @@
   assign features = section.blocks | where: 'type', 'feature'
   assign infos = section.blocks | where: 'type', 'info'
   assign accordions = section.blocks | where: 'type', 'accordion'
+  assign swatch_colors = section.blocks | where: 'type', 'swatch_color'
 
   assign form_id = 'NrProductForm-' | append: section.id
 
@@ -282,10 +284,27 @@
                         {% if option.selected_value == value %}checked{% endif %}
                       >
 
-                      {%- if value.swatch.color -%}
+                      {%- comment -%}
+                        Boja tačkice: iz Shopify-ja (swatch), a ako je nema,
+                        iz bloka "Boja nijanse" sa istim nazivom.
+                      {%- endcomment -%}
+                      {%- liquid
+                        assign dot_color = value.swatch.color
+                        if dot_color == blank
+                          for color_block in swatch_colors
+                            assign color_name = color_block.settings.name | strip | downcase
+                            assign value_name = value | strip | downcase
+                            if color_name == value_name
+                              assign dot_color = color_block.settings.color
+                            endif
+                          endfor
+                        endif
+                      -%}
+
+                      {%- if dot_color != blank -%}
                         <span
                           class="nr-pdp__swatch-dot"
-                          style="background-color: {{ value.swatch.color }};"
+                          style="background-color: {{ dot_color }};"
                         ></span>
                       {%- endif -%}
 
@@ -962,6 +981,25 @@
             { "value": "rabbit", "label": "Zeka" }
           ],
           "default": "hand"
+        }
+      ]
+    },
+    {
+      "type": "swatch_color",
+      "name": "Boja nijanse",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Naziv nijanse",
+          "info": "Mora biti isti kao vrednost varijante u adminu (npr. Light/Medium).",
+          "default": "Light/Medium"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Boja tačkice",
+          "default": "#efc5a2"
         }
       ]
     },

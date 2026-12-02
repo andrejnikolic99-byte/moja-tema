@@ -65,6 +65,27 @@
             "heading": "Najčešće postavljana pitanja",
             "content": "<p>Ovde upiši najčešća pitanja i odgovore.</p>"
           }
+        },
+        "color_1": {
+          "type": "swatch_color",
+          "settings": {
+            "name": "Light/Medium",
+            "color": "#efc5a2"
+          }
+        },
+        "color_2": {
+          "type": "swatch_color",
+          "settings": {
+            "name": "Dark",
+            "color": "#9a653f"
+          }
+        },
+        "color_3": {
+          "type": "swatch_color",
+          "settings": {
+            "name": "Ultra Dark",
+            "color": "#3d251a"
+          }
         }
       },
       "block_order": [
@@ -73,6 +94,9 @@
         "feature_3",
         "info_1",
         "info_2",
+        "color_1",
+        "color_2",
+        "color_3",
         "acc_1",
         "acc_2",
         "acc_3",
