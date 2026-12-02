@@ -1,0 +1,142 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – KORPA SA DESNE STRANE (cart drawer)
+  ============================================================
+  Poziva je sections/nr-header.liquid, pa postoji na svakoj stranici:
+
+    {% render 'nr-cart-drawer', s: section.settings %}
+
+  Ovde je samo "kostur" korpe. Stavke, traku za besplatnu
+  dostavu i preporuke popunjava assets/nr-cart-drawer.js
+  (podatke uzima iz Shopify korpe: /cart.js).
+
+  Delovi:
+    1. Zatamnjenje ekrana
+    2. Naslov "Korpa (2)" + X
+    3. Traka do besplatne dostave
+    4. Stavke u korpi
+    5. "Upotpuni svoju tanning rutinu" (preporuke)
+    6. Ukupno + "Nastavi na plaćanje" + garancije
+
+  Svi tekstovi se menjaju u theme editoru: NR header → "Korpa".
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  # Prag za besplatnu dostavu u "centima" (4000 RSD = 400000)
+  assign free_threshold = s.cd_free_threshold | default: 0 | times: 100
+-%}
+
+<div
+  class="nr nr-cd"
+  id="NrCartDrawer"
+  data-nr-cart-drawer
+  data-money-format="{{ shop.money_with_currency_format | escape }}"
+  data-free-threshold="{{ free_threshold }}"
+  data-free-missing="{{ s.cd_free_missing | escape }}"
+  data-free-done="{{ s.cd_free_done | escape }}"
+  data-recs-count="{{ s.cd_recs_count }}"
+  data-recs-button="{{ s.cd_recs_button | escape }}"
+  data-recs-url="{{ routes.product_recommendations_url }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}"
+  data-cart-change-url="{{ routes.cart_change_url }}"
+  data-title="{{ s.cd_title | escape }}"
+  hidden
+>
+
+  {%- comment -%} ---------- 1. Zatamnjenje (klik zatvara korpu) ---------- {%- endcomment -%}
+  <div class="nr-cd__overlay" data-nr-cart-close></div>
+
+
+  <aside
+    class="nr-cd__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="NrCartDrawerTitle"
+    tabindex="-1"
+  >
+
+    {%- comment -%} ---------- 2. Naslov + X ---------- {%- endcomment -%}
+    <div class="nr-cd__head">
+      <p class="nr-cd__title" id="NrCartDrawerTitle" data-nr-cart-title>
+        {{- s.cd_title | escape }} ({{ cart.item_count -}})
+      </p>
+
+      <button
+        type="button"
+        class="nr-cd__close"
+        aria-label="{{ 'accessibility.close' | t }}"
+        data-nr-cart-close
+      >
+        {%- render 'nr-icon', name: 'close', width: 13, stroke: 1.6 -%}
+      </button>
+    </div>
+
+
+    {%- comment -%} ---------- 3. Traka do besplatne dostave ---------- {%- endcomment -%}
+    {%- if free_threshold > 0 -%}
+      <div class="nr-cd__free">
+        <p class="nr-cd__free-text" data-nr-cart-free-text></p>
+
+        <div class="nr-cd__free-track">
+          <div class="nr-cd__free-bar" data-nr-cart-free-bar></div>
+        </div>
+      </div>
+    {%- endif -%}
+
+
+    {%- comment -%} ---------- 4. Stavke (puni ih skripta) ---------- {%- endcomment -%}
+    <div class="nr-cd__body">
+      <ul class="nr-cd__items" data-nr-cart-items></ul>
+
+      <p class="nr-cd__empty" data-nr-cart-empty hidden>
+        {{- s.cd_empty_text | escape -}}
+      </p>
+    </div>
+
+
+    {%- comment -%} ---------- 5. Preporuke (puni ih skripta) ---------- {%- endcomment -%}
+    <div class="nr-cd__recs" data-nr-cart-recs hidden>
+      <p class="nr-cd__recs-title">
+        {{- s.cd_recs_heading | escape -}}
+      </p>
+
+      <ul class="nr-cd__recs-list" data-nr-cart-recs-list></ul>
+    </div>
+
+
+    {%- comment -%} ---------- 6. Ukupno + plaćanje ---------- {%- endcomment -%}
+    <div class="nr-cd__foot">
+
+      <div class="nr-cd__total">
+        <span>{{ s.cd_total_label | escape }}</span>
+        <span data-nr-cart-total>{{ cart.total_price | money_with_currency }}</span>
+      </div>
+
+      <a href="{{ routes.root_url | append: '/checkout' | replace: '//', '/' }}" class="nr-btn nr-cd__checkout">
+        {{- s.cd_checkout_label | escape -}}
+      </a>
+
+      <ul class="nr-cd__trust">
+        {%- if s.cd_trust_1 != blank -%}
+          <li>
+            {%- render 'nr-icon', name: 'truck', width: 12, stroke: 1 -%}
+            <span>{{ s.cd_trust_1 | escape }}</span>
+          </li>
+        {%- endif -%}
+
+        {%- if s.cd_trust_2 != blank -%}
+          <li>
+            {%- render 'nr-icon', name: 'lock', width: 9, stroke: 1 -%}
+            <span>{{ s.cd_trust_2 | escape }}</span>
+          </li>
+        {%- endif -%}
+      </ul>
+
+    </div>
+
+  </aside>
+</div>
+
+<script src="{{ 'nr-cart-drawer.js' | asset_url }}" defer="defer"></script>

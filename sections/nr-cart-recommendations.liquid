@@ -1,0 +1,52 @@
+{%- comment -%}
+  ============================================================
+  nude&rude – PREPORUKE ZA KORPU
+  ============================================================
+  Ovu sekciju ne dodaješ na stranicu. Nju poziva korpa
+  (assets/nr-cart-drawer.js) preko Shopify adrese za preporuke:
+
+    /recommendations/products?product_id=123&limit=4
+      &intent=related&section_id=nr-cart-recommendations
+
+  Shopify sam bira proizvode: one koje kupci često kupuju
+  zajedno sa proizvodom iz korpe (i slične proizvode).
+
+  Sekcija vraća podatke o proizvodima, a korpa od njih
+  pravi kartice "Upotpuni svoju tanning rutinu".
+  ============================================================
+{%- endcomment -%}
+
+<script type="application/json" data-nr-recs>
+  [
+    {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+      {%- for item in recommendations.products -%}
+        {%- liquid
+          assign item_variant = item.selected_or_first_available_variant
+
+          assign item_image = ''
+          if item.featured_image
+            assign item_image = item.featured_image | image_url: width: 160
+          endif
+        -%}
+        {
+          "id": {{ item.id }},
+          "variant_id": {{ item_variant.id }},
+          "title": {{ item.title | json }},
+          "subtitle": {{ item.metafields.descriptors.subtitle.value | default: '' | json }},
+          "url": {{ item.url | json }},
+          "image": {{ item_image | json }},
+          "price": {{ item_variant.price }},
+          "available": {{ item.available }}
+        }
+        {%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    {%- endif -%}
+  ]
+</script>
+
+{% schema %}
+{
+  "name": "NR preporuke u korpi",
+  "class": "nr-section-cart-recs"
+}
+{% endschema %}

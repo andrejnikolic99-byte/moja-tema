@@ -10,6 +10,7 @@
     5. Traka za pretragu + padajući prozor
        (snippets/nr-search-dropdown.liquid)
     6. Mobilni meni
+       + korpa sa desne strane (snippets/nr-cart-drawer.liquid)
     7. Skripta (pretraga, padajući prozor, mobilni meni)
     8. Schema – podešavanja u theme editoru
   ============================================================
@@ -333,8 +334,13 @@
 </header>
 
 
-{%- comment -%} Dawn-ovo obaveštenje "Dodato u korpu" {%- endcomment -%}
-{%- if settings.cart_type == 'notification' -%}
+{%- comment -%}
+  Korpa sa desne strane (snippets/nr-cart-drawer.liquid).
+  Ako je isključena, koristi se Dawn-ovo obaveštenje "Dodato u korpu".
+{%- endcomment -%}
+{%- if section.settings.cd_enable -%}
+  {%- render 'nr-cart-drawer', s: section.settings -%}
+{%- elsif settings.cart_type == 'notification' -%}
   {%- render 'cart-notification', color_scheme: 'scheme-1', desktop_menu_type: 'dropdown' -%}
 {%- endif -%}
 
@@ -616,6 +622,93 @@
       "id": "sd_button_label",
       "label": "Tekst dugmeta",
       "default": "Dodaj u korpu"
+    },
+    {
+      "type": "header",
+      "content": "Korpa (sa desne strane)"
+    },
+    {
+      "type": "checkbox",
+      "id": "cd_enable",
+      "label": "Otvaraj korpu sa desne strane",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cd_title",
+      "label": "Naslov",
+      "default": "Korpa"
+    },
+    {
+      "type": "number",
+      "id": "cd_free_threshold",
+      "label": "Besplatna dostava od (RSD)",
+      "info": "Upiši 0 da sakriješ traku.",
+      "default": 4000
+    },
+    {
+      "type": "text",
+      "id": "cd_free_missing",
+      "label": "Tekst dok nije dostignuta",
+      "info": "[iznos] se zamenjuje iznosom koji fali.",
+      "default": "Još [iznos] do besplatne dostave"
+    },
+    {
+      "type": "text",
+      "id": "cd_free_done",
+      "label": "Tekst kad je dostignuta",
+      "default": "Imaš besplatnu dostavu"
+    },
+    {
+      "type": "text",
+      "id": "cd_empty_text",
+      "label": "Tekst za praznu korpu",
+      "default": "Tvoja korpa je prazna."
+    },
+    {
+      "type": "text",
+      "id": "cd_recs_heading",
+      "label": "Naslov preporuka",
+      "default": "Upotpuni svoju tanning rutinu:"
+    },
+    {
+      "type": "range",
+      "id": "cd_recs_count",
+      "label": "Broj preporučenih proizvoda",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "text",
+      "id": "cd_recs_button",
+      "label": "Dugme kod preporuke",
+      "default": "Dodaj"
+    },
+    {
+      "type": "text",
+      "id": "cd_total_label",
+      "label": "Tekst za ukupnu cenu",
+      "default": "Ukupno za plaćanje"
+    },
+    {
+      "type": "text",
+      "id": "cd_checkout_label",
+      "label": "Dugme za plaćanje",
+      "default": "Nastavi na plaćanje"
+    },
+    {
+      "type": "text",
+      "id": "cd_trust_1",
+      "label": "Garancija 1 (kamion)",
+      "default": "Brza dostava"
+    },
+    {
+      "type": "text",
+      "id": "cd_trust_2",
+      "label": "Garancija 2 (katanac)",
+      "default": "Sigurno plaćanje"
     }
   ],
   "blocks": [

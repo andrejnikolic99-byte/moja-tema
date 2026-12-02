@@ -12,7 +12,7 @@
      6. Informativna traka (blokovi "info")
      7. Akordeoni: Sastojci, Kako se koristi... (blokovi "accordion")
      8. "Kupi više, plati manje" (paket proizvoda)
-     9. Skripta (nijanse, količina, slike, paket)
+     9. Skripta (nijanse, količina, slike, paket, dodavanje u korpu)
     10. Schema – podešavanja u theme editoru
 
   Podaci iz Shopify admina (na proizvodu):
@@ -708,6 +708,49 @@
     });
 
 
+    /* ---------- Dodavanje u korpu ----------
+       Ako postoji korpa sa desne strane (NrCart), proizvod se dodaje
+       bez napuštanja stranice i korpa se otvori. Ako ne postoji,
+       ide se na stranicu korpe. */
+    function addToCart(items) {
+      if (window.NrCart) {
+        return window.NrCart.add(items);
+      }
+
+      return fetch(root.dataset.cartAddUrl + '.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ items: items })
+      }).then(function (response) {
+        if (response.ok) {
+          window.location.href = root.dataset.cartUrl;
+        }
+      });
+    }
+
+    var form = document.getElementById('{{ form_id }}');
+
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        if (!currentVariant || !currentVariant.available) {
+          return;
+        }
+
+        var quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+        addButton.disabled = true;
+
+        addToCart([{ id: currentVariant.id, quantity: quantity }])
+          .catch(function () {})
+          .finally(function () {
+            updateAddButton();
+          });
+      });
+    }
+
+
     /* ---------- Količina ---------- */
     root.querySelectorAll('[data-nr-pdp-qty]').forEach(function (button) {
       button.addEventListener('click', function () {
@@ -794,20 +837,9 @@
 
         button.disabled = true;
 
-        fetch(root.dataset.cartAddUrl + '.js', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ items: items })
-        })
-          .then(function (response) {
-            if (!response.ok) {
-              throw new Error('cart');
-            }
-            window.location.href = root.dataset.cartUrl;
-          })
-          .catch(function () {
-            button.disabled = false;
-          });
+        addToCart(items).finally(function () {
+          button.disabled = false;
+        });
       });
 
       updateBundleMain();
